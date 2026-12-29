@@ -128,7 +128,7 @@ html[data-theme="ocean"] textarea:focus{accent-color:#2f8fe0}
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="training-data.js?v=20261122n"></script>
+  <script src="training-data.js?v=20261122o"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
@@ -411,9 +411,9 @@ const AREA_CONFIG = [
   { id: '008', password: '008', name: '刘海英大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0026', '0027', '0028', '0029', '0030', '0031', '0032', '0033', '0034'] },
   { id: '009', password: '009', name: '杨福强大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0105', '0106', '0107', '0108', '0109', '0110', '0111', '0112', '0113'] },
   { id: '010', password: '010', name: '刘瑞新大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0035', '0036', '0037', '0038', '0039', '0040', '0041', '0042'] },
-  { id: '011', password: '011', name: '刘现勇大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0043', '0044', '0045', '0046', '0047', '0048', '0049', '0050'] },
+  { id: '011', password: '011', name: '刘现勇大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0043', '0044', '0045', '0046', '0047', '0048', '0049', '0050', '0051'] },
   // 777：刘现勇大区的简写入口（与 011 同权限同下辖小区，登录时用 011 的 Supabase 身份）
-  { id: '777', password: '777', name: '刘现勇大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0043', '0044', '0045', '0046', '0047', '0048', '0049', '0050'], authAs: '011' },
+  { id: '777', password: '777', name: '刘现勇大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0043', '0044', '0045', '0046', '0047', '0048', '0049', '0050', '0051'], authAs: '011' },
   { id: '012', password: '012', name: '孙鸿蕊大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0071', '0072', '0073', '0074', '0075', '0076', '0077', '0078'] },
   { id: '013', password: '013', name: '周振华大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0140', '0141', '0142', '0143', '0144', '0145', '0146', '0147'] },
   { id: '014', password: '014', name: '陈双双大区带训追踪系统', role: 'manager', stores: [], subAreas: ['0001', '0002', '0003', '0004', '0005', '0006', '0007'] },
@@ -6289,7 +6289,7 @@ function App() {
         <div className="p-3">
           <iframe
             key={currentUser && currentUser.id ? currentUser.id : 'anon'}
-            src="dashboard-v2.html?embed=1&v=20261122n"
+            src="dashboard-v2.html?embed=1&v=20261122o"
             title="管理看板 · 新版驾驶舱"
             className="tt-frame w-full rounded-xl border border-gray-800 bg-gray-950"
             style={{ display: 'block' }}

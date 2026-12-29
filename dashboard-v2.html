@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="training-data.js?v=20261122m"></script>
+<script src="training-data.js?v=20261122n"></script>
 <style>
 :root{
   --bg:#0a0b0f; --panel:#141620; --panel2:#1b1e2b; --line:#262a38;
@@ -409,7 +409,7 @@ const DATA_START='2026-08-01';
 // 嵌入模式：被生产站点 index.html 的管理看板以 iframe 引入时带 ?embed=1，
 // 此时去掉外层限宽/留白，让页面贴合内容区宽度（独立打开本页则不受影响）
 const EMBED=/[?&]embed=1/.test(location.search);
-const AREA_NAMES={'000':'郭士龙区域','001':'李澳区域','002':'韩福亮区域','003':'王萌区域','004':'徐誌良区域','005':'郜一鸣区域','006':'李万玲区域','007':'江秀丽区域','666':'白高朋大区'};
+const AREA_NAMES={'000':'郭士龙区域','001':'李澳区域','002':'韩福亮区域','003':'王萌区域','004':'徐誌良区域','005':'郜一鸣区域','006':'李万玲区域','007':'江秀丽区域','666':'白高朋大区','777':'刘现勇大区'};
 // 启动时会用 index.html 里的 AREA_CONFIG 覆盖这张表，保证区域名与生产系统完全一致
 let NAME_MAP={...AREA_NAMES};
 const areaName=id=>NAME_MAP[String(id)]||AREA_NAMES[String(id)]||String(id||'-');

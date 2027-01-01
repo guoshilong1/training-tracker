@@ -27,6 +27,13 @@
 </style>
 </head>
 <body class="text-slate-800 antialiased">
+<div id="cloud-notice" style="display:none;position:relative;z-index:50;background:#eef2ff;border-bottom:1px solid #c7d2fe;color:#3730a3;font-size:12px;padding:8px 12px;text-align:center;line-height:1.6;">
+  已启用云端共享（跨设备自动汇总）：此 GitHub 备用地址只能本机保存，请改用云端正式地址 →
+  <a href="https://talent-inventory-76035.app.workbuddy.host/?sharecode=D2G3TFPC5Y" style="color:#4338ca;font-weight:700;text-decoration:underline;">打开人才盘点系统（云端版）</a>
+</div>
+<script>
+(function () { if (location.hostname.indexOf('github.io') >= 0) { var el = document.getElementById('cloud-notice'); if (el) el.style.display = 'block'; } })();
+</script>
 <div id="root"></div>
 
 <script type="text/babel">

@@ -1,7 +1,7 @@
 // ================= 人才盘点系统 · 组织与账号配置 =================
 // 数据来源：《全门店通讯录（12.26）.xlsx》（105 家门店）+ 郑州27店（金水百花里，划归郜一鸣小区）
 // 结构：大区 (regions) → 小区 (areas) → 门店 (stores)
-// 账号规则：大区/小区沿用带训系统编号（密码=账号）；门店账号=门店简称，密码 123456
+// 账号规则：大区/小区沿用带训系统编号（密码=账号）；门店账号=4 位数字顺序号（0001 起），密码 123456
 // 角色 role：region = 大区负责人 / area = 小区负责人 / store = 门店店长
 window.TALENT_ORG = {
   "demoMode": false,
@@ -80,7 +80,8 @@ window.TALENT_ORG = {
       "manager": "张宇航",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2023-10-16"
+      "openDate": "2023-10-16",
+      "account": "0001"
     },
     {
       "id": "11610007",
@@ -90,7 +91,8 @@ window.TALENT_ORG = {
       "manager": "葛婷",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-05-13"
+      "openDate": "2024-05-13",
+      "account": "0002"
     },
     {
       "id": "11610014",
@@ -100,7 +102,8 @@ window.TALENT_ORG = {
       "manager": "杨远",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2025-07-05"
+      "openDate": "2025-07-05",
+      "account": "0003"
     },
     {
       "id": "11610015",
@@ -110,7 +113,8 @@ window.TALENT_ORG = {
       "manager": "赵瑞",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2025-10-31"
+      "openDate": "2025-10-31",
+      "account": "0004"
     },
     {
       "id": "11610016",
@@ -120,7 +124,8 @@ window.TALENT_ORG = {
       "manager": "徐丹丹",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2025-12-14"
+      "openDate": "2025-12-14",
+      "account": "0005"
     },
     {
       "id": "11610017",
@@ -130,7 +135,8 @@ window.TALENT_ORG = {
       "manager": "盛文",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2025-12-14"
+      "openDate": "2025-12-14",
+      "account": "0006"
     },
     {
       "id": "11610019",
@@ -140,7 +146,8 @@ window.TALENT_ORG = {
       "manager": "赵小晶",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2026-10-14"
+      "openDate": "2026-10-14",
+      "account": "0007"
     },
     {
       "id": "11640007",
@@ -150,7 +157,8 @@ window.TALENT_ORG = {
       "manager": "吴东",
       "status": "已开业",
       "city": "长治市",
-      "openDate": "2025-07-16"
+      "openDate": "2025-07-16",
+      "account": "0008"
     },
     {
       "id": "11640008",
@@ -160,7 +168,8 @@ window.TALENT_ORG = {
       "manager": "郝淼",
       "status": "已开业",
       "city": "长治市",
-      "openDate": "2025-11-05"
+      "openDate": "2025-11-05",
+      "account": "0009"
     },
     {
       "id": "11750005",
@@ -170,7 +179,8 @@ window.TALENT_ORG = {
       "manager": "白车力格尔",
       "status": "已开业",
       "city": "晋中市",
-      "openDate": "2026-12-24"
+      "openDate": "2026-12-24",
+      "account": "0010"
     },
     {
       "id": "14910037",
@@ -180,7 +190,8 @@ window.TALENT_ORG = {
       "manager": "赵迎浩",
       "status": "已开业",
       "city": "济源市",
-      "openDate": "2024-12-20"
+      "openDate": "2024-12-20",
+      "account": "0011"
     },
     {
       "id": "14930001",
@@ -190,7 +201,8 @@ window.TALENT_ORG = {
       "manager": "石勇博",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2023-08-15"
+      "openDate": "2023-08-15",
+      "account": "0012"
     },
     {
       "id": "14930002",
@@ -200,7 +212,8 @@ window.TALENT_ORG = {
       "manager": "张圣洁",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2023-06-22"
+      "openDate": "2023-06-22",
+      "account": "0013"
     },
     {
       "id": "14930003",
@@ -210,7 +223,8 @@ window.TALENT_ORG = {
       "manager": "张佳光",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2023-04-04"
+      "openDate": "2023-04-04",
+      "account": "0014"
     },
     {
       "id": "14930004",
@@ -220,7 +234,8 @@ window.TALENT_ORG = {
       "manager": "张海波",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2023-04-22"
+      "openDate": "2023-04-22",
+      "account": "0015"
     },
     {
       "id": "14930005",
@@ -230,7 +245,8 @@ window.TALENT_ORG = {
       "manager": "周育国",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2023-05-10"
+      "openDate": "2023-05-10",
+      "account": "0016"
     },
     {
       "id": "14930009",
@@ -240,7 +256,8 @@ window.TALENT_ORG = {
       "manager": "王振铎",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2023-07-01"
+      "openDate": "2023-07-01",
+      "account": "0017"
     },
     {
       "id": "14930010",
@@ -250,7 +267,8 @@ window.TALENT_ORG = {
       "manager": "吴永恒",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2024-05-21"
+      "openDate": "2024-05-21",
+      "account": "0018"
     },
     {
       "id": "14930011",
@@ -260,7 +278,8 @@ window.TALENT_ORG = {
       "manager": "肖海龙",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2026-11-20"
+      "openDate": "2026-11-20",
+      "account": "0019"
     },
     {
       "id": "14930012",
@@ -270,7 +289,8 @@ window.TALENT_ORG = {
       "manager": "曲维凯",
       "status": "已开业",
       "city": "洛阳市",
-      "openDate": "2024-04-26"
+      "openDate": "2024-04-26",
+      "account": "0020"
     },
     {
       "id": "14930013",
@@ -280,7 +300,8 @@ window.TALENT_ORG = {
       "manager": "李士杰",
       "status": "未开业",
       "city": "洛阳市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0021"
     },
     {
       "id": "14930014",
@@ -290,7 +311,8 @@ window.TALENT_ORG = {
       "manager": "吕志超",
       "status": "未开业",
       "city": "洛阳市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0022"
     },
     {
       "id": "15050001",
@@ -300,7 +322,8 @@ window.TALENT_ORG = {
       "manager": "王骏",
       "status": "已开业",
       "city": "三门峡市",
-      "openDate": "2021-06-09"
+      "openDate": "2021-06-09",
+      "account": "0023"
     },
     {
       "id": "15050002",
@@ -310,7 +333,8 @@ window.TALENT_ORG = {
       "manager": "高慧慧",
       "status": "已开业",
       "city": "三门峡市",
-      "openDate": "2023-04-05"
+      "openDate": "2023-04-05",
+      "account": "0024"
     },
     {
       "id": "15050003",
@@ -320,7 +344,8 @@ window.TALENT_ORG = {
       "manager": "代永飞",
       "status": "已开业",
       "city": "三门峡市",
-      "openDate": "2026-01-18"
+      "openDate": "2026-01-18",
+      "account": "0025"
     },
     {
       "id": "11910001",
@@ -330,7 +355,8 @@ window.TALENT_ORG = {
       "manager": "孙金明",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2021-01-14"
+      "openDate": "2021-01-14",
+      "account": "0026"
     },
     {
       "id": "11910002",
@@ -340,7 +366,8 @@ window.TALENT_ORG = {
       "manager": "田利",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2021-01-23"
+      "openDate": "2021-01-23",
+      "account": "0027"
     },
     {
       "id": "11910003",
@@ -350,7 +377,8 @@ window.TALENT_ORG = {
       "manager": "杨新新",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2021-09-23"
+      "openDate": "2021-09-23",
+      "account": "0028"
     },
     {
       "id": "11910004",
@@ -360,7 +388,8 @@ window.TALENT_ORG = {
       "manager": "孙虎",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2023-04-09"
+      "openDate": "2023-04-09",
+      "account": "0029"
     },
     {
       "id": "11910005",
@@ -370,7 +399,8 @@ window.TALENT_ORG = {
       "manager": "王欢",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2023-12-23"
+      "openDate": "2023-12-23",
+      "account": "0030"
     },
     {
       "id": "11910006",
@@ -380,7 +410,8 @@ window.TALENT_ORG = {
       "manager": "李旭东",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2023-11-01"
+      "openDate": "2023-11-01",
+      "account": "0031"
     },
     {
       "id": "11910007",
@@ -390,7 +421,8 @@ window.TALENT_ORG = {
       "manager": "李光辉",
       "status": "未开业",
       "city": "呼和浩特市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0032"
     },
     {
       "id": "11910008",
@@ -400,7 +432,8 @@ window.TALENT_ORG = {
       "manager": "海秋平",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2024-11-09"
+      "openDate": "2024-11-09",
+      "account": "0033"
     },
     {
       "id": "11910009",
@@ -410,7 +443,8 @@ window.TALENT_ORG = {
       "manager": "李健",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2024-11-14"
+      "openDate": "2024-11-14",
+      "account": "0034"
     },
     {
       "id": "11910010",
@@ -420,7 +454,8 @@ window.TALENT_ORG = {
       "manager": "张国政",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2024-12-07"
+      "openDate": "2024-12-07",
+      "account": "0035"
     },
     {
       "id": "11910012",
@@ -430,7 +465,8 @@ window.TALENT_ORG = {
       "manager": "周凌",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": "2026-07-02"
+      "openDate": "2026-07-02",
+      "account": "0036"
     },
     {
       "id": "11910016",
@@ -440,7 +476,8 @@ window.TALENT_ORG = {
       "manager": "谷云龙",
       "status": "已开业",
       "city": "呼和浩特市",
-      "openDate": ""
+      "openDate": "",
+      "account": "0037"
     },
     {
       "id": "12010001",
@@ -450,7 +487,8 @@ window.TALENT_ORG = {
       "manager": "张义峰",
       "status": "已开业",
       "city": "锡林郭勒盟",
-      "openDate": "2019-09-14"
+      "openDate": "2019-09-14",
+      "account": "0038"
     },
     {
       "id": "12030001",
@@ -460,7 +498,8 @@ window.TALENT_ORG = {
       "manager": "武春宝",
       "status": "已开业",
       "city": "乌兰察布市",
-      "openDate": "2021-02-09"
+      "openDate": "2021-02-09",
+      "account": "0039"
     },
     {
       "id": "12030002",
@@ -470,7 +509,8 @@ window.TALENT_ORG = {
       "manager": "赵百席",
       "status": "已开业",
       "city": "乌兰察布市",
-      "openDate": "2023-11-01"
+      "openDate": "2023-11-01",
+      "account": "0040"
     },
     {
       "id": "11380001",
@@ -480,7 +520,8 @@ window.TALENT_ORG = {
       "manager": "程杰",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2018-05-22"
+      "openDate": "2018-05-22",
+      "account": "0041"
     },
     {
       "id": "11380002",
@@ -490,7 +531,8 @@ window.TALENT_ORG = {
       "manager": "李鹤",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2024-06-10"
+      "openDate": "2024-06-10",
+      "account": "0042"
     },
     {
       "id": "11380003",
@@ -500,7 +542,8 @@ window.TALENT_ORG = {
       "manager": "李哲铭",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2024-09-07"
+      "openDate": "2024-09-07",
+      "account": "0043"
     },
     {
       "id": "11380004",
@@ -510,7 +553,8 @@ window.TALENT_ORG = {
       "manager": "王彩彩",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2024-09-17"
+      "openDate": "2024-09-17",
+      "account": "0044"
     },
     {
       "id": "11380005",
@@ -520,7 +564,8 @@ window.TALENT_ORG = {
       "manager": "谷占涛",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2024-09-13"
+      "openDate": "2024-09-13",
+      "account": "0045"
     },
     {
       "id": "11380006",
@@ -530,7 +575,8 @@ window.TALENT_ORG = {
       "manager": "薛兴辉",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2024-10-25"
+      "openDate": "2024-10-25",
+      "account": "0046"
     },
     {
       "id": "11380007",
@@ -540,7 +586,8 @@ window.TALENT_ORG = {
       "manager": "于子晨",
       "status": "已开业",
       "city": "张家口市",
-      "openDate": "2025-01-13"
+      "openDate": "2025-01-13",
+      "account": "0047"
     },
     {
       "id": "11620001",
@@ -550,7 +597,8 @@ window.TALENT_ORG = {
       "manager": "董妍",
       "status": "已开业",
       "city": "大同市",
-      "openDate": "2024-06-01"
+      "openDate": "2024-06-01",
+      "account": "0048"
     },
     {
       "id": "11620002",
@@ -560,7 +608,8 @@ window.TALENT_ORG = {
       "manager": "曲俊澎",
       "status": "已开业",
       "city": "大同市",
-      "openDate": "2024-06-01"
+      "openDate": "2024-06-01",
+      "account": "0049"
     },
     {
       "id": "11620003",
@@ -570,7 +619,8 @@ window.TALENT_ORG = {
       "manager": "李振旭",
       "status": "已开业",
       "city": "大同市",
-      "openDate": "2024-07-02"
+      "openDate": "2024-07-02",
+      "account": "0050"
     },
     {
       "id": "11620004",
@@ -580,7 +630,8 @@ window.TALENT_ORG = {
       "manager": "王文豪",
       "status": "已开业",
       "city": "大同市",
-      "openDate": "2024-08-10"
+      "openDate": "2024-08-10",
+      "account": "0051"
     },
     {
       "id": "11610006",
@@ -590,7 +641,8 @@ window.TALENT_ORG = {
       "manager": "李广",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-04-26"
+      "openDate": "2024-04-26",
+      "account": "0052"
     },
     {
       "id": "11610010",
@@ -600,7 +652,8 @@ window.TALENT_ORG = {
       "manager": "沈彦冬",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-07-06"
+      "openDate": "2024-07-06",
+      "account": "0053"
     },
     {
       "id": "11610018",
@@ -610,7 +663,8 @@ window.TALENT_ORG = {
       "manager": "李立群",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2026-07-14"
+      "openDate": "2026-07-14",
+      "account": "0054"
     },
     {
       "id": "11750002",
@@ -620,7 +674,8 @@ window.TALENT_ORG = {
       "manager": "韩志慧",
       "status": "已开业",
       "city": "晋中市",
-      "openDate": "2023-10-16"
+      "openDate": "2023-10-16",
+      "account": "0055"
     },
     {
       "id": "11750003",
@@ -630,7 +685,8 @@ window.TALENT_ORG = {
       "manager": "徐丽君",
       "status": "已开业",
       "city": "晋中市",
-      "openDate": "2024-06-21"
+      "openDate": "2024-06-21",
+      "account": "0056"
     },
     {
       "id": "11750004",
@@ -640,7 +696,8 @@ window.TALENT_ORG = {
       "manager": "鲁金琳",
       "status": "已开业",
       "city": "晋中市",
-      "openDate": "2024-09-28"
+      "openDate": "2024-09-28",
+      "account": "0057"
     },
     {
       "id": "11750007",
@@ -650,7 +707,8 @@ window.TALENT_ORG = {
       "manager": "杨俊明",
       "status": "未开业",
       "city": "晋中市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0058"
     },
     {
       "id": "11810001",
@@ -660,7 +718,8 @@ window.TALENT_ORG = {
       "manager": "侯国龙",
       "status": "已开业",
       "city": "运城市",
-      "openDate": "2024-05-23"
+      "openDate": "2024-05-23",
+      "account": "0059"
     },
     {
       "id": "11810002",
@@ -670,7 +729,8 @@ window.TALENT_ORG = {
       "manager": "张乃丰",
       "status": "已开业",
       "city": "运城市",
-      "openDate": "2024-10-25"
+      "openDate": "2024-10-25",
+      "account": "0060"
     },
     {
       "id": "11810003",
@@ -680,7 +740,8 @@ window.TALENT_ORG = {
       "manager": "刘恒艺",
       "status": "已开业",
       "city": "运城市",
-      "openDate": "2024-10-27"
+      "openDate": "2024-10-27",
+      "account": "0061"
     },
     {
       "id": "11810004",
@@ -690,7 +751,8 @@ window.TALENT_ORG = {
       "manager": "贺兵兵",
       "status": "已开业",
       "city": "运城市",
-      "openDate": "2026-11-05"
+      "openDate": "2026-11-05",
+      "account": "0062"
     },
     {
       "id": "11810005",
@@ -700,7 +762,8 @@ window.TALENT_ORG = {
       "manager": "孙浩",
       "status": "已开业",
       "city": "运城市",
-      "openDate": "2026-12-15"
+      "openDate": "2026-12-15",
+      "account": "0063"
     },
     {
       "id": "11810006",
@@ -710,7 +773,8 @@ window.TALENT_ORG = {
       "manager": "姚樊",
       "status": "未开业",
       "city": "运城市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0064"
     },
     {
       "id": "11810007",
@@ -720,7 +784,8 @@ window.TALENT_ORG = {
       "manager": "武玮欣",
       "status": "未开业",
       "city": "运城市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0065"
     },
     {
       "id": "11810008",
@@ -730,7 +795,8 @@ window.TALENT_ORG = {
       "manager": "武昭",
       "status": "未开业",
       "city": "运城市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0066"
     },
     {
       "id": "11640001",
@@ -740,7 +806,8 @@ window.TALENT_ORG = {
       "manager": "柳垚",
       "status": "已开业",
       "city": "长治市",
-      "openDate": "2024-07-01"
+      "openDate": "2024-07-01",
+      "account": "0067"
     },
     {
       "id": "11640002",
@@ -750,7 +817,8 @@ window.TALENT_ORG = {
       "manager": "陈博",
       "status": "已开业",
       "city": "长治市",
-      "openDate": "2024-06-30"
+      "openDate": "2024-06-30",
+      "account": "0068"
     },
     {
       "id": "11640003",
@@ -760,7 +828,8 @@ window.TALENT_ORG = {
       "manager": "裴凤国",
       "status": "已开业",
       "city": "长治市",
-      "openDate": "2024-08-17"
+      "openDate": "2024-08-17",
+      "account": "0069"
     },
     {
       "id": "11640006",
@@ -770,7 +839,8 @@ window.TALENT_ORG = {
       "manager": "王晨江",
       "status": "未开业",
       "city": "长治市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0070"
     },
     {
       "id": "11640009",
@@ -780,7 +850,8 @@ window.TALENT_ORG = {
       "manager": "刘孟怡",
       "status": "未开业",
       "city": "长治市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0071"
     },
     {
       "id": "11680002",
@@ -790,7 +861,8 @@ window.TALENT_ORG = {
       "manager": "关家兴",
       "status": "已开业",
       "city": "晋城市",
-      "openDate": "2024-11-26"
+      "openDate": "2024-11-26",
+      "account": "0072"
     },
     {
       "id": "11680004",
@@ -800,7 +872,8 @@ window.TALENT_ORG = {
       "manager": "牟毅",
       "status": "已开业",
       "city": "晋城市",
-      "openDate": "2024-12-17"
+      "openDate": "2024-12-17",
+      "account": "0073"
     },
     {
       "id": "11680005",
@@ -810,7 +883,8 @@ window.TALENT_ORG = {
       "manager": "敖玲",
       "status": "已开业",
       "city": "晋城市",
-      "openDate": "2024-05-17"
+      "openDate": "2024-05-17",
+      "account": "0074"
     },
     {
       "id": "11680006",
@@ -820,7 +894,8 @@ window.TALENT_ORG = {
       "manager": "李臣",
       "status": "已开业",
       "city": "晋城市",
-      "openDate": "2025-01-01"
+      "openDate": "2025-01-01",
+      "account": "0075"
     },
     {
       "id": "14910027",
@@ -830,7 +905,8 @@ window.TALENT_ORG = {
       "manager": "李开配",
       "status": "已开业",
       "city": "郑州市",
-      "openDate": "2023-12-02"
+      "openDate": "2023-12-02",
+      "account": "0076"
     },
     {
       "id": "15010001",
@@ -840,7 +916,8 @@ window.TALENT_ORG = {
       "manager": "徐进",
       "status": "已开业",
       "city": "焦作市",
-      "openDate": "2024-09-27"
+      "openDate": "2024-09-27",
+      "account": "0077"
     },
     {
       "id": "15010002",
@@ -850,7 +927,8 @@ window.TALENT_ORG = {
       "manager": "毛奥冲",
       "status": "已开业",
       "city": "焦作市",
-      "openDate": "2024-11-10"
+      "openDate": "2024-11-10",
+      "account": "0078"
     },
     {
       "id": "15010004",
@@ -860,7 +938,8 @@ window.TALENT_ORG = {
       "manager": "栗广",
       "status": "已开业",
       "city": "焦作市",
-      "openDate": "2024-12-23"
+      "openDate": "2024-12-23",
+      "account": "0079"
     },
     {
       "id": "15010005",
@@ -870,7 +949,8 @@ window.TALENT_ORG = {
       "manager": "安梦沙",
       "status": "已开业",
       "city": "焦作市",
-      "openDate": "2024-12-26"
+      "openDate": "2024-12-26",
+      "account": "0080"
     },
     {
       "id": "11610004",
@@ -880,7 +960,8 @@ window.TALENT_ORG = {
       "manager": "郭春雨",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2023-11-11"
+      "openDate": "2023-11-11",
+      "account": "0081"
     },
     {
       "id": "11610005",
@@ -890,7 +971,8 @@ window.TALENT_ORG = {
       "manager": "张福来",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2023-10-16"
+      "openDate": "2023-10-16",
+      "account": "0082"
     },
     {
       "id": "11610009",
@@ -900,7 +982,8 @@ window.TALENT_ORG = {
       "manager": "高嘉泽",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-07-25"
+      "openDate": "2024-07-25",
+      "account": "0083"
     },
     {
       "id": "11610012",
@@ -910,7 +993,8 @@ window.TALENT_ORG = {
       "manager": "肖春艳",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-11-10"
+      "openDate": "2024-11-10",
+      "account": "0084"
     },
     {
       "id": "11730001",
@@ -920,7 +1004,8 @@ window.TALENT_ORG = {
       "manager": "刘久阳",
       "status": "已开业",
       "city": "吕梁市",
-      "openDate": "2024-06-01"
+      "openDate": "2024-06-01",
+      "account": "0085"
     },
     {
       "id": "11730002",
@@ -930,7 +1015,8 @@ window.TALENT_ORG = {
       "manager": "路冬一",
       "status": "已开业",
       "city": "吕梁市",
-      "openDate": "2024-09-03"
+      "openDate": "2024-09-03",
+      "account": "0086"
     },
     {
       "id": "11730003",
@@ -940,7 +1026,8 @@ window.TALENT_ORG = {
       "manager": "王跃峰",
       "status": "已开业",
       "city": "吕梁市",
-      "openDate": "2024-10-01"
+      "openDate": "2024-10-01",
+      "account": "0087"
     },
     {
       "id": "11730004",
@@ -950,7 +1037,8 @@ window.TALENT_ORG = {
       "manager": "孙瑞",
       "status": "已开业",
       "city": "吕梁市",
-      "openDate": "2026-12-25"
+      "openDate": "2026-12-25",
+      "account": "0088"
     },
     {
       "id": "11730005",
@@ -960,7 +1048,8 @@ window.TALENT_ORG = {
       "manager": "李雅汝",
       "status": "未开业",
       "city": "吕梁市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0089"
     },
     {
       "id": "11770001",
@@ -970,7 +1059,8 @@ window.TALENT_ORG = {
       "manager": "李嘉伟",
       "status": "已开业",
       "city": "临汾市",
-      "openDate": "2024-06-08"
+      "openDate": "2024-06-08",
+      "account": "0090"
     },
     {
       "id": "11770002",
@@ -980,7 +1070,8 @@ window.TALENT_ORG = {
       "manager": "夏子惠",
       "status": "已开业",
       "city": "临汾市",
-      "openDate": "2024-11-19"
+      "openDate": "2024-11-19",
+      "account": "0091"
     },
     {
       "id": "11770003",
@@ -990,7 +1081,8 @@ window.TALENT_ORG = {
       "manager": "黄岩岩",
       "status": "已开业",
       "city": "临汾市",
-      "openDate": "2024-12-04"
+      "openDate": "2024-12-04",
+      "account": "0092"
     },
     {
       "id": "11770004",
@@ -1000,7 +1092,8 @@ window.TALENT_ORG = {
       "manager": "丁杰",
       "status": "已开业",
       "city": "临汾市",
-      "openDate": "2026-12-18"
+      "openDate": "2026-12-18",
+      "account": "0093"
     },
     {
       "id": "11610001",
@@ -1010,7 +1103,8 @@ window.TALENT_ORG = {
       "manager": "焦潇钏",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2023-11-10"
+      "openDate": "2023-11-10",
+      "account": "0094"
     },
     {
       "id": "11610008",
@@ -1020,7 +1114,8 @@ window.TALENT_ORG = {
       "manager": "张庆望",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-06-01"
+      "openDate": "2024-06-01",
+      "account": "0095"
     },
     {
       "id": "11610011",
@@ -1030,7 +1125,8 @@ window.TALENT_ORG = {
       "manager": "刘富佳",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2024-07-16"
+      "openDate": "2024-07-16",
+      "account": "0096"
     },
     {
       "id": "11610013",
@@ -1040,7 +1136,8 @@ window.TALENT_ORG = {
       "manager": "常迪绯",
       "status": "已开业",
       "city": "太原市",
-      "openDate": "2025-01-18"
+      "openDate": "2025-01-18",
+      "account": "0097"
     },
     {
       "id": "11610020",
@@ -1050,7 +1147,8 @@ window.TALENT_ORG = {
       "manager": "齐中鹏",
       "status": "未开业",
       "city": "太原市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0098"
     },
     {
       "id": "11630001",
@@ -1060,7 +1158,8 @@ window.TALENT_ORG = {
       "manager": "李阿颖",
       "status": "已开业",
       "city": "阳泉市",
-      "openDate": "2023-04-29"
+      "openDate": "2023-04-29",
+      "account": "0099"
     },
     {
       "id": "11630003",
@@ -1070,7 +1169,8 @@ window.TALENT_ORG = {
       "manager": "张岩松",
       "status": "已开业",
       "city": "阳泉市",
-      "openDate": "2025-01-01"
+      "openDate": "2025-01-01",
+      "account": "0100"
     },
     {
       "id": "11690001",
@@ -1080,7 +1180,8 @@ window.TALENT_ORG = {
       "manager": "王鹏鹏",
       "status": "已开业",
       "city": "朔州市",
-      "openDate": "2024-12-01"
+      "openDate": "2024-12-01",
+      "account": "0101"
     },
     {
       "id": "11710001",
@@ -1090,7 +1191,8 @@ window.TALENT_ORG = {
       "manager": "周彬",
       "status": "已开业",
       "city": "忻州市",
-      "openDate": "2024-05-19"
+      "openDate": "2024-05-19",
+      "account": "0102"
     },
     {
       "id": "11710002",
@@ -1100,7 +1202,8 @@ window.TALENT_ORG = {
       "manager": "杨丽丽",
       "status": "已开业",
       "city": "忻州市",
-      "openDate": "2024-09-17"
+      "openDate": "2024-09-17",
+      "account": "0103"
     },
     {
       "id": "11710003",
@@ -1110,7 +1213,8 @@ window.TALENT_ORG = {
       "manager": "赵吉明",
       "status": "已开业",
       "city": "忻州市",
-      "openDate": "2024-10-02"
+      "openDate": "2024-10-02",
+      "account": "0104"
     },
     {
       "id": "11750006",
@@ -1120,7 +1224,8 @@ window.TALENT_ORG = {
       "manager": "刘旗",
       "status": "未开业",
       "city": "晋中市",
-      "openDate": "未开业"
+      "openDate": "未开业",
+      "account": "0105"
     }
   ]
 };
@@ -1190,735 +1295,735 @@ window.TALENT_ACCOUNTS = [
     "refId": "007"
   },
   {
-    "id": "太原3店",
+    "id": "0001",
     "password": "123456",
     "role": "store",
     "name": "张宇航",
     "refId": "11610003"
   },
   {
-    "id": "太原7店",
+    "id": "0002",
     "password": "123456",
     "role": "store",
     "name": "葛婷",
     "refId": "11610007"
   },
   {
-    "id": "太原14店",
+    "id": "0003",
     "password": "123456",
     "role": "store",
     "name": "杨远",
     "refId": "11610014"
   },
   {
-    "id": "太原15店",
+    "id": "0004",
     "password": "123456",
     "role": "store",
     "name": "赵瑞",
     "refId": "11610015"
   },
   {
-    "id": "太原16店",
+    "id": "0005",
     "password": "123456",
     "role": "store",
     "name": "徐丹丹",
     "refId": "11610016"
   },
   {
-    "id": "太原17店",
+    "id": "0006",
     "password": "123456",
     "role": "store",
     "name": "盛文",
     "refId": "11610017"
   },
   {
-    "id": "太原19店",
+    "id": "0007",
     "password": "123456",
     "role": "store",
     "name": "赵小晶",
     "refId": "11610019"
   },
   {
-    "id": "长治7店",
+    "id": "0008",
     "password": "123456",
     "role": "store",
     "name": "吴东",
     "refId": "11640007"
   },
   {
-    "id": "长治8店",
+    "id": "0009",
     "password": "123456",
     "role": "store",
     "name": "郝淼",
     "refId": "11640008"
   },
   {
-    "id": "晋中5店",
+    "id": "0010",
     "password": "123456",
     "role": "store",
     "name": "白车力格尔",
     "refId": "11750005"
   },
   {
-    "id": "郑州37店",
+    "id": "0011",
     "password": "123456",
     "role": "store",
     "name": "赵迎浩",
     "refId": "14910037"
   },
   {
-    "id": "洛阳1店",
+    "id": "0012",
     "password": "123456",
     "role": "store",
     "name": "石勇博",
     "refId": "14930001"
   },
   {
-    "id": "洛阳2店",
+    "id": "0013",
     "password": "123456",
     "role": "store",
     "name": "张圣洁",
     "refId": "14930002"
   },
   {
-    "id": "洛阳3店",
+    "id": "0014",
     "password": "123456",
     "role": "store",
     "name": "张佳光",
     "refId": "14930003"
   },
   {
-    "id": "洛阳4店",
+    "id": "0015",
     "password": "123456",
     "role": "store",
     "name": "张海波",
     "refId": "14930004"
   },
   {
-    "id": "洛阳5店",
+    "id": "0016",
     "password": "123456",
     "role": "store",
     "name": "周育国",
     "refId": "14930005"
   },
   {
-    "id": "洛阳9店",
+    "id": "0017",
     "password": "123456",
     "role": "store",
     "name": "王振铎",
     "refId": "14930009"
   },
   {
-    "id": "洛阳10店",
+    "id": "0018",
     "password": "123456",
     "role": "store",
     "name": "吴永恒",
     "refId": "14930010"
   },
   {
-    "id": "洛阳11店",
+    "id": "0019",
     "password": "123456",
     "role": "store",
     "name": "肖海龙",
     "refId": "14930011"
   },
   {
-    "id": "洛阳12店",
+    "id": "0020",
     "password": "123456",
     "role": "store",
     "name": "曲维凯",
     "refId": "14930012"
   },
   {
-    "id": "洛阳13店",
+    "id": "0021",
     "password": "123456",
     "role": "store",
     "name": "李士杰",
     "refId": "14930013"
   },
   {
-    "id": "洛阳14店",
+    "id": "0022",
     "password": "123456",
     "role": "store",
     "name": "吕志超",
     "refId": "14930014"
   },
   {
-    "id": "三门峡1店",
+    "id": "0023",
     "password": "123456",
     "role": "store",
     "name": "王骏",
     "refId": "15050001"
   },
   {
-    "id": "三门峡2店",
+    "id": "0024",
     "password": "123456",
     "role": "store",
     "name": "高慧慧",
     "refId": "15050002"
   },
   {
-    "id": "三门峡3店",
+    "id": "0025",
     "password": "123456",
     "role": "store",
     "name": "代永飞",
     "refId": "15050003"
   },
   {
-    "id": "呼和浩特1店",
+    "id": "0026",
     "password": "123456",
     "role": "store",
     "name": "孙金明",
     "refId": "11910001"
   },
   {
-    "id": "呼和浩特2店",
+    "id": "0027",
     "password": "123456",
     "role": "store",
     "name": "田利",
     "refId": "11910002"
   },
   {
-    "id": "呼和浩特3店",
+    "id": "0028",
     "password": "123456",
     "role": "store",
     "name": "杨新新",
     "refId": "11910003"
   },
   {
-    "id": "呼和浩特4店",
+    "id": "0029",
     "password": "123456",
     "role": "store",
     "name": "孙虎",
     "refId": "11910004"
   },
   {
-    "id": "呼和浩特5店",
+    "id": "0030",
     "password": "123456",
     "role": "store",
     "name": "王欢",
     "refId": "11910005"
   },
   {
-    "id": "呼和浩特6店",
+    "id": "0031",
     "password": "123456",
     "role": "store",
     "name": "李旭东",
     "refId": "11910006"
   },
   {
-    "id": "呼和浩特7店",
+    "id": "0032",
     "password": "123456",
     "role": "store",
     "name": "李光辉",
     "refId": "11910007"
   },
   {
-    "id": "呼和浩特8店",
+    "id": "0033",
     "password": "123456",
     "role": "store",
     "name": "海秋平",
     "refId": "11910008"
   },
   {
-    "id": "呼和浩特9店",
+    "id": "0034",
     "password": "123456",
     "role": "store",
     "name": "李健",
     "refId": "11910009"
   },
   {
-    "id": "呼和浩特10店",
+    "id": "0035",
     "password": "123456",
     "role": "store",
     "name": "张国政",
     "refId": "11910010"
   },
   {
-    "id": "呼和浩特12店",
+    "id": "0036",
     "password": "123456",
     "role": "store",
     "name": "周凌",
     "refId": "11910012"
   },
   {
-    "id": "呼和浩特16店",
+    "id": "0037",
     "password": "123456",
     "role": "store",
     "name": "谷云龙",
     "refId": "11910016"
   },
   {
-    "id": "锡林浩特1店",
+    "id": "0038",
     "password": "123456",
     "role": "store",
     "name": "张义峰",
     "refId": "12010001"
   },
   {
-    "id": "乌兰察布1店",
+    "id": "0039",
     "password": "123456",
     "role": "store",
     "name": "武春宝",
     "refId": "12030001"
   },
   {
-    "id": "乌兰察布2店",
+    "id": "0040",
     "password": "123456",
     "role": "store",
     "name": "赵百席",
     "refId": "12030002"
   },
   {
-    "id": "张家口1店",
+    "id": "0041",
     "password": "123456",
     "role": "store",
     "name": "程杰",
     "refId": "11380001"
   },
   {
-    "id": "张家口2店",
+    "id": "0042",
     "password": "123456",
     "role": "store",
     "name": "李鹤",
     "refId": "11380002"
   },
   {
-    "id": "张家口3店",
+    "id": "0043",
     "password": "123456",
     "role": "store",
     "name": "李哲铭",
     "refId": "11380003"
   },
   {
-    "id": "张家口4店",
+    "id": "0044",
     "password": "123456",
     "role": "store",
     "name": "王彩彩",
     "refId": "11380004"
   },
   {
-    "id": "张家口5店",
+    "id": "0045",
     "password": "123456",
     "role": "store",
     "name": "谷占涛",
     "refId": "11380005"
   },
   {
-    "id": "张家口6店",
+    "id": "0046",
     "password": "123456",
     "role": "store",
     "name": "薛兴辉",
     "refId": "11380006"
   },
   {
-    "id": "张家口7店",
+    "id": "0047",
     "password": "123456",
     "role": "store",
     "name": "于子晨",
     "refId": "11380007"
   },
   {
-    "id": "大同1店",
+    "id": "0048",
     "password": "123456",
     "role": "store",
     "name": "董妍",
     "refId": "11620001"
   },
   {
-    "id": "大同2店",
+    "id": "0049",
     "password": "123456",
     "role": "store",
     "name": "曲俊澎",
     "refId": "11620002"
   },
   {
-    "id": "大同3店",
+    "id": "0050",
     "password": "123456",
     "role": "store",
     "name": "李振旭",
     "refId": "11620003"
   },
   {
-    "id": "大同4店",
+    "id": "0051",
     "password": "123456",
     "role": "store",
     "name": "王文豪",
     "refId": "11620004"
   },
   {
-    "id": "太原6店",
+    "id": "0052",
     "password": "123456",
     "role": "store",
     "name": "李广",
     "refId": "11610006"
   },
   {
-    "id": "太原10店",
+    "id": "0053",
     "password": "123456",
     "role": "store",
     "name": "沈彦冬",
     "refId": "11610010"
   },
   {
-    "id": "太原18店",
+    "id": "0054",
     "password": "123456",
     "role": "store",
     "name": "李立群",
     "refId": "11610018"
   },
   {
-    "id": "晋中2店",
+    "id": "0055",
     "password": "123456",
     "role": "store",
     "name": "韩志慧",
     "refId": "11750002"
   },
   {
-    "id": "晋中3店",
+    "id": "0056",
     "password": "123456",
     "role": "store",
     "name": "徐丽君",
     "refId": "11750003"
   },
   {
-    "id": "晋中4店",
+    "id": "0057",
     "password": "123456",
     "role": "store",
     "name": "鲁金琳",
     "refId": "11750004"
   },
   {
-    "id": "晋中7店",
+    "id": "0058",
     "password": "123456",
     "role": "store",
     "name": "杨俊明",
     "refId": "11750007"
   },
   {
-    "id": "运城1店",
+    "id": "0059",
     "password": "123456",
     "role": "store",
     "name": "侯国龙",
     "refId": "11810001"
   },
   {
-    "id": "运城2店",
+    "id": "0060",
     "password": "123456",
     "role": "store",
     "name": "张乃丰",
     "refId": "11810002"
   },
   {
-    "id": "运城3店",
+    "id": "0061",
     "password": "123456",
     "role": "store",
     "name": "刘恒艺",
     "refId": "11810003"
   },
   {
-    "id": "运城4店",
+    "id": "0062",
     "password": "123456",
     "role": "store",
     "name": "贺兵兵",
     "refId": "11810004"
   },
   {
-    "id": "运城5店",
+    "id": "0063",
     "password": "123456",
     "role": "store",
     "name": "孙浩",
     "refId": "11810005"
   },
   {
-    "id": "运城6店",
+    "id": "0064",
     "password": "123456",
     "role": "store",
     "name": "姚樊",
     "refId": "11810006"
   },
   {
-    "id": "运城7店",
+    "id": "0065",
     "password": "123456",
     "role": "store",
     "name": "武玮欣",
     "refId": "11810007"
   },
   {
-    "id": "运城8店",
+    "id": "0066",
     "password": "123456",
     "role": "store",
     "name": "武昭",
     "refId": "11810008"
   },
   {
-    "id": "长治1店",
+    "id": "0067",
     "password": "123456",
     "role": "store",
     "name": "柳垚",
     "refId": "11640001"
   },
   {
-    "id": "长治2店",
+    "id": "0068",
     "password": "123456",
     "role": "store",
     "name": "陈博",
     "refId": "11640002"
   },
   {
-    "id": "长治3店",
+    "id": "0069",
     "password": "123456",
     "role": "store",
     "name": "裴凤国",
     "refId": "11640003"
   },
   {
-    "id": "长治6店",
+    "id": "0070",
     "password": "123456",
     "role": "store",
     "name": "王晨江",
     "refId": "11640006"
   },
   {
-    "id": "长治9店",
+    "id": "0071",
     "password": "123456",
     "role": "store",
     "name": "刘孟怡",
     "refId": "11640009"
   },
   {
-    "id": "晋城2店",
+    "id": "0072",
     "password": "123456",
     "role": "store",
     "name": "关家兴",
     "refId": "11680002"
   },
   {
-    "id": "晋城4店",
+    "id": "0073",
     "password": "123456",
     "role": "store",
     "name": "牟毅",
     "refId": "11680004"
   },
   {
-    "id": "晋城5店",
+    "id": "0074",
     "password": "123456",
     "role": "store",
     "name": "敖玲",
     "refId": "11680005"
   },
   {
-    "id": "晋城6店",
+    "id": "0075",
     "password": "123456",
     "role": "store",
     "name": "李臣",
     "refId": "11680006"
   },
   {
-    "id": "郑州27店",
+    "id": "0076",
     "password": "123456",
     "role": "store",
     "name": "李开配",
     "refId": "14910027"
   },
   {
-    "id": "焦作1店",
+    "id": "0077",
     "password": "123456",
     "role": "store",
     "name": "徐进",
     "refId": "15010001"
   },
   {
-    "id": "焦作2店",
+    "id": "0078",
     "password": "123456",
     "role": "store",
     "name": "毛奥冲",
     "refId": "15010002"
   },
   {
-    "id": "焦作4店",
+    "id": "0079",
     "password": "123456",
     "role": "store",
     "name": "栗广",
     "refId": "15010004"
   },
   {
-    "id": "焦作5店",
+    "id": "0080",
     "password": "123456",
     "role": "store",
     "name": "安梦沙",
     "refId": "15010005"
   },
   {
-    "id": "太原4店",
+    "id": "0081",
     "password": "123456",
     "role": "store",
     "name": "郭春雨",
     "refId": "11610004"
   },
   {
-    "id": "太原5店",
+    "id": "0082",
     "password": "123456",
     "role": "store",
     "name": "张福来",
     "refId": "11610005"
   },
   {
-    "id": "太原9店",
+    "id": "0083",
     "password": "123456",
     "role": "store",
     "name": "高嘉泽",
     "refId": "11610009"
   },
   {
-    "id": "太原12店",
+    "id": "0084",
     "password": "123456",
     "role": "store",
     "name": "肖春艳",
     "refId": "11610012"
   },
   {
-    "id": "吕梁1店",
+    "id": "0085",
     "password": "123456",
     "role": "store",
     "name": "刘久阳",
     "refId": "11730001"
   },
   {
-    "id": "吕梁2店",
+    "id": "0086",
     "password": "123456",
     "role": "store",
     "name": "路冬一",
     "refId": "11730002"
   },
   {
-    "id": "吕梁3店",
+    "id": "0087",
     "password": "123456",
     "role": "store",
     "name": "王跃峰",
     "refId": "11730003"
   },
   {
-    "id": "吕梁4店",
+    "id": "0088",
     "password": "123456",
     "role": "store",
     "name": "孙瑞",
     "refId": "11730004"
   },
   {
-    "id": "吕梁5店",
+    "id": "0089",
     "password": "123456",
     "role": "store",
     "name": "李雅汝",
     "refId": "11730005"
   },
   {
-    "id": "临汾1店",
+    "id": "0090",
     "password": "123456",
     "role": "store",
     "name": "李嘉伟",
     "refId": "11770001"
   },
   {
-    "id": "临汾2店",
+    "id": "0091",
     "password": "123456",
     "role": "store",
     "name": "夏子惠",
     "refId": "11770002"
   },
   {
-    "id": "临汾3店",
+    "id": "0092",
     "password": "123456",
     "role": "store",
     "name": "黄岩岩",
     "refId": "11770003"
   },
   {
-    "id": "临汾4店",
+    "id": "0093",
     "password": "123456",
     "role": "store",
     "name": "丁杰",
     "refId": "11770004"
   },
   {
-    "id": "太原1店",
+    "id": "0094",
     "password": "123456",
     "role": "store",
     "name": "焦潇钏",
     "refId": "11610001"
   },
   {
-    "id": "太原8店",
+    "id": "0095",
     "password": "123456",
     "role": "store",
     "name": "张庆望",
     "refId": "11610008"
   },
   {
-    "id": "太原11店",
+    "id": "0096",
     "password": "123456",
     "role": "store",
     "name": "刘富佳",
     "refId": "11610011"
   },
   {
-    "id": "太原13店",
+    "id": "0097",
     "password": "123456",
     "role": "store",
     "name": "常迪绯",
     "refId": "11610013"
   },
   {
-    "id": "太原20店",
+    "id": "0098",
     "password": "123456",
     "role": "store",
     "name": "齐中鹏",
     "refId": "11610020"
   },
   {
-    "id": "阳泉1店",
+    "id": "0099",
     "password": "123456",
     "role": "store",
     "name": "李阿颖",
     "refId": "11630001"
   },
   {
-    "id": "阳泉3店",
+    "id": "0100",
     "password": "123456",
     "role": "store",
     "name": "张岩松",
     "refId": "11630003"
   },
   {
-    "id": "朔州1店",
+    "id": "0101",
     "password": "123456",
     "role": "store",
     "name": "王鹏鹏",
     "refId": "11690001"
   },
   {
-    "id": "忻州1店",
+    "id": "0102",
     "password": "123456",
     "role": "store",
     "name": "周彬",
     "refId": "11710001"
   },
   {
-    "id": "忻州2店",
+    "id": "0103",
     "password": "123456",
     "role": "store",
     "name": "杨丽丽",
     "refId": "11710002"
   },
   {
-    "id": "忻州3店",
+    "id": "0104",
     "password": "123456",
     "role": "store",
     "name": "赵吉明",
     "refId": "11710003"
   },
   {
-    "id": "晋中6店",
+    "id": "0105",
     "password": "123456",
     "role": "store",
     "name": "刘旗",

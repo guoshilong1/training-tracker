@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script src="talent-org.js"></script>
+<script src="talent-org.js?v=20270101"></script>
 <style>
   html, body { background: #07080c; }
   * { -webkit-tap-highlight-color: transparent; }
@@ -66,6 +66,8 @@ function scopeText(user) {
 function accountsInScope(user) {
   const sc = scopeOf(user);
   const areaIds = sc.areas.map(a => a.id), storeIds = sc.stores.map(s => s.id), regionIds = sc.regions.map(r => r.id);
+  // 门店店长只算自己门店的账号，不把上级账号计入
+  if (user.role === 'store') return ACCOUNTS.filter(a => a.role === 'store' && storeIds.includes(a.refId));
   return ACCOUNTS.filter(a => {
     if (a.role === 'region') return regionIds.includes(a.refId);
     if (a.role === 'area') return areaIds.includes(a.refId);
@@ -118,11 +120,18 @@ function LoginScreen({ onLogin }) {
             登录
           </button>
         </form>
-        {ORG.demoMode && (
+        {ORG.demoMode ? (
           <div className="mt-6 pt-4 border-t border-gray-800 text-[11px] leading-5 text-gray-500">
             <div className="text-gray-400 mb-1">演示账号（密码与账号相同）</div>
             <div>大区：D01　小区：A01 / A02　门店：S001 / S002 / S003</div>
-            <div className="text-gray-600 mt-1">正式负责人信息导入后，这里自动换成真实账号。</div>
+          </div>
+        ) : (
+          <div className="mt-6 pt-4 border-t border-gray-800 text-[11px] leading-5 text-gray-500">
+            <div className="text-gray-400 mb-1">账号规则</div>
+            <div>大区：<span className="text-gray-300">666</span>（密码同账号）</div>
+            <div>小区：<span className="text-gray-300">000 – 007</span>（密码同账号，见下发清单）</div>
+            <div>门店：<span className="text-gray-300">门店简称</span>，如「洛阳1店」，初始密码 123456</div>
+            <div className="text-gray-600 mt-1">忘记账号可向所属小区 / 大区负责人索取清单。</div>
           </div>
         )}
       </div>
@@ -156,16 +165,59 @@ function EmptyHint({ title, desc }) {
   );
 }
 
+/* ---------------- 门店 / 小区 通用块 ---------------- */
+function AreaBlock({ area, stores, defaultOpen = true }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const openCount = stores.filter(s => s.status === '已开业').length;
+  return (
+    <div className="rounded-lg border border-gray-800 bg-gray-800/30 p-4">
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 text-left">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <span className="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">小区</span>
+          <span className="text-[13px] font-medium text-gray-100 truncate">{area.name}</span>
+          <span className="text-xs text-gray-500">负责人：{area.manager}</span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] text-gray-500 whitespace-nowrap">{stores.length} 家门店{openCount !== stores.length ? `（已开业 ${openCount}）` : ''}</span>
+          <span className="text-[11px] text-gray-500">{open ? '收起' : '展开'}</span>
+        </div>
+      </button>
+      {open && (
+        <div className="mt-3 grid gap-2 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {stores.map(s => (
+            <div key={s.id} className="rounded-md bg-gray-900 border border-gray-800 px-3 py-2 min-w-0">
+              <div className="text-[12px] text-gray-200 leading-5 break-words">{s.name}</div>
+              <div className="text-[11px] text-gray-500 mt-0.5 flex items-center justify-between gap-2">
+                <span className="truncate">店长：{s.manager}</span>
+                {s.status !== '已开业' && <span className="shrink-0 text-amber-400/80">{s.status}</span>}
+              </div>
+            </div>
+          ))}
+          {stores.length === 0 && <div className="text-[11px] text-gray-600 py-2">暂无门店</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------------- 概览 ---------------- */
 function Overview({ user }) {
   const sc = scopeOf(user);
   const accounts = accountsInScope(user);
+  const openStores = sc.stores.filter(s => s.status === '已开业').length;
+  const steps = [
+    ['1', '大区 → 小区 → 门店 组织架构与负责人', `已建立：${sc.regions.length} 个大区 / ${sc.areas.length} 个小区 / ${sc.stores.length} 家门店（已开业 ${openStores}）`, 'done'],
+    ['2', '三级角色账号（大区 / 小区 / 门店）与数据范围', `已可用：范围内 ${accounts.length} 个账号，按账号自动限定可见范围`, 'done'],
+    ['3', '门店人才盘点表（编制 / 带训计划 / 全职工清单 / 好帮手）', '下一阶段接入，导出沿用原 xlsx 模板', 'todo'],
+    ['4', '区经人才盘点表（区域汇总 / 20 门店槽位 / 离职异动 / 新店接任 / 带训计划）', '下一阶段接入，导出沿用原 xlsx 模板', 'todo'],
+    ['5', '大区 / 小区分析仪表盘', '待盘点数据接入后建立', 'todo']
+  ];
   return (
     <div className="space-y-4 fade-in">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Stat label="大区" value={sc.regions.length} sub={sc.regions.map(r => r.name).join('、') || '—'} />
-        <Stat label="小区" value={sc.areas.length} sub="管辖范围内" />
-        <Stat label="门店" value={sc.stores.length} sub="管辖范围内" />
+        <Stat label="小区" value={sc.areas.length} sub={user.role === 'region' ? sc.areas.map(a => a.manager).join('、') : '管辖范围内'} />
+        <Stat label="门店" value={sc.stores.length} sub={`已开业 ${openStores} · 未开业 ${sc.stores.length - openStores}`} />
         <Stat label="账号" value={accounts.length} sub="已配置负责人账号" />
       </div>
 
@@ -178,13 +230,7 @@ function Overview({ user }) {
           <span className="text-[11px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">阶段 1 已就绪</span>
         </div>
         <div className="space-y-2.5">
-          {[
-            ['1', '大区 → 小区 → 门店 组织架构与负责人', '已建立（当前为示例数据，待导入真实信息）', 'done'],
-            ['2', '三级角色账号（大区 / 小区 / 门店）与数据范围', '已可用，按账号自动限定可见范围', 'done'],
-            ['3', '门店人才盘点表（编制 / 带训计划 / 全职工清单 / 好帮手）', '下一阶段接入，导出沿用原 xlsx 模板', 'todo'],
-            ['4', '区经人才盘点表（区域汇总 / 20 门店槽位 / 离职异动 / 新店接任 / 带训计划）', '下一阶段接入，导出沿用原 xlsx 模板', 'todo'],
-            ['5', '大区 / 小区分析仪表盘', '待盘点数据接入后建立', 'todo']
-          ].map(([no, title, desc, st]) => (
+          {steps.map(([no, title, desc, st]) => (
             <div key={no} className="flex items-start gap-3 rounded-lg bg-gray-800/40 border border-gray-800 px-3 py-2.5">
               <div className={`w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 ${st === 'done' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-gray-800 text-gray-500'}`}>{st === 'done' ? '✓' : no}</div>
               <div className="min-w-0">
@@ -197,7 +243,10 @@ function Overview({ user }) {
       </Card>
 
       <Card className="p-5">
-        <div className="text-sm font-semibold text-white mb-3">我的数据范围</div>
+        <div className="flex items-center justify-between mb-3">
+          <div className="text-sm font-semibold text-white">我的数据范围</div>
+          {user.role !== 'store' && <div className="text-[11px] text-gray-500">点击小区可展开 / 收起门店</div>}
+        </div>
         {user.role === 'store' ? (
           <div className="text-xs text-gray-400 leading-6">
             门店：<span className="text-gray-200">{sc.stores[0]?.name}</span>　店长：<span className="text-gray-200">{sc.stores[0]?.manager}</span><br />
@@ -206,18 +255,7 @@ function Overview({ user }) {
         ) : (
           <div className="space-y-3">
             {sc.areas.map(a => (
-              <div key={a.id} className="rounded-lg border border-gray-800 bg-gray-800/30 px-4 py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-[13px] font-medium text-gray-100">{a.name}</div>
-                  <div className="text-[11px] text-gray-500">负责人 {a.manager} · {sc.stores.filter(s => s.areaId === a.id).length} 家门店</div>
-                </div>
-                <div className="flex flex-wrap gap-1.5 mt-2.5">
-                  {sc.stores.filter(s => s.areaId === a.id).map(s => (
-                    <span key={s.id} className="text-[11px] px-2 py-1 rounded-md bg-gray-900 border border-gray-800 text-gray-400">{s.name}</span>
-                  ))}
-                  {sc.stores.filter(s => s.areaId === a.id).length === 0 && <span className="text-[11px] text-gray-600">暂无门店</span>}
-                </div>
-              </div>
+              <AreaBlock key={a.id} area={a} stores={sc.stores.filter(s => s.areaId === a.id)} defaultOpen={user.role === 'area'} />
             ))}
           </div>
         )}
@@ -229,8 +267,23 @@ function Overview({ user }) {
 /* ---------------- 组织架构 ---------------- */
 function OrgTree({ user }) {
   const sc = scopeOf(user);
+  const [q, setQ] = useState('');
+  const kw = q.trim();
+  const hit = (s) => !kw || [s.name, s.short, s.manager, s.city].some(v => (v || '').indexOf(kw) >= 0);
+  const totalHit = sc.stores.filter(hit).length;
   return (
     <div className="space-y-4 fade-in">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-sm font-semibold text-white">组织架构</div>
+          <div className="text-xs text-gray-500 mt-0.5">大区 → 小区 → 门店（含店长与开业状态）</div>
+        </div>
+        <div className="flex items-center gap-2">
+          {kw && <span className="text-[11px] text-gray-500">命中 {totalHit} 家</span>}
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜索门店 / 店长 / 城市"
+            className="w-52 bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
       {sc.regions.map(r => (
         <Card key={r.id} className="p-5">
           <div className="flex items-center gap-2 mb-1">
@@ -239,30 +292,15 @@ function OrgTree({ user }) {
             <span className="text-xs text-gray-500">负责人：{r.manager}</span>
           </div>
           <div className="mt-3 space-y-3">
-            {sc.areas.filter(a => a.regionId === r.id).map(a => (
-              <div key={a.id} className="rounded-lg border border-gray-800 bg-gray-800/30 p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">小区</span>
-                  <span className="text-[13px] font-medium text-gray-100">{a.name}</span>
-                  <span className="text-xs text-gray-500">负责人：{a.manager}</span>
-                </div>
-                <div className="grid gap-2 md:grid-cols-3">
-                  {sc.stores.filter(s => s.areaId === a.id).map(s => (
-                    <div key={s.id} className="rounded-md bg-gray-900 border border-gray-800 px-3 py-2">
-                      <div className="text-[13px] text-gray-200">{s.name}</div>
-                      <div className="text-[11px] text-gray-500 mt-0.5">店长：{s.manager}</div>
-                    </div>
-                  ))}
-                  {sc.stores.filter(s => s.areaId === a.id).length === 0 && (
-                    <div className="text-[11px] text-gray-600 py-2">该小区暂无门店</div>
-                  )}
-                </div>
-              </div>
-            ))}
+            {sc.areas.map(a => {
+              const list = sc.stores.filter(s => s.areaId === a.id && hit(s));
+              if (kw && list.length === 0) return null;
+              return <AreaBlock key={a.id + '|' + kw} area={a} stores={list} defaultOpen={!!kw || user.role === 'area'} />;
+            })}
           </div>
         </Card>
       ))}
-      <div className="text-[11px] text-gray-600">说明：当前为示例组织；真实「大区—小区—门店—负责人」信息导入后替换。</div>
+      <div className="text-[11px] text-gray-600">数据来源：全门店通讯录（12.26），105 家门店；郑州27店（金水百花里）由盘点表补录并划归郜一鸣小区。</div>
     </div>
   );
 }
@@ -270,20 +308,41 @@ function OrgTree({ user }) {
 /* ---------------- 账号管理 ---------------- */
 function AccountsView({ user }) {
   const sc = scopeOf(user);
-  const accounts = accountsInScope(user);
+  const all = accountsInScope(user);
+  const [q, setQ] = useState('');
+  const [role, setRole] = useState('all');
   const orgName = (a) => {
     if (a.role === 'region') return (ORG.regions.find(r => r.id === a.refId) || {}).name || a.refId;
     if (a.role === 'area') return (ORG.areas.find(x => x.id === a.refId) || {}).name || a.refId;
-    return (ORG.stores.find(s => s.id === a.refId) || {}).name || a.refId;
+    const st = ORG.stores.find(s => s.id === a.refId) || {};
+    const ar = ORG.areas.find(x => x.id === st.areaId) || {};
+    return (ar.name ? ar.name + ' · ' : '') + (st.name || a.refId);
   };
+  const kw = q.trim();
+  const accounts = all.filter(a => {
+    if (role !== 'all' && a.role !== role) return false;
+    if (!kw) return true;
+    return [a.id, a.name, orgName(a)].some(v => (v || '').indexOf(kw) >= 0);
+  });
+  const cnt = (r) => all.filter(a => a.role === r).length;
+  const tabs = [['all', '全部 ' + all.length], ['region', '大区 ' + cnt('region')], ['area', '小区 ' + cnt('area')], ['store', '门店 ' + cnt('store')]];
   return (
     <div className="space-y-4 fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-sm font-semibold text-white">账号清单</div>
-          <div className="text-xs text-gray-500 mt-0.5">共 {accounts.length} 个账号 · 默认密码与账号相同</div>
+          <div className="text-xs text-gray-500 mt-0.5">范围内 {all.length} 个账号（大区/小区密码=账号，门店初始密码 123456）</div>
         </div>
-        <span className="text-[11px] text-gray-500">复制账号发给对应负责人即可登录</span>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜索账号 / 负责人 / 门店"
+          className="w-52 bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {tabs.map(([k, label]) => (
+          <button key={k} onClick={() => setRole(k)}
+            className={`px-3 py-1.5 rounded-lg text-[11px] border transition ${role === k ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-200' : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-gray-200'}`}>
+            {label}
+          </button>
+        ))}
       </div>
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
@@ -300,9 +359,9 @@ function AccountsView({ user }) {
             <tbody>
               {accounts.map(a => (
                 <tr key={a.id} className="border-t border-gray-800/70">
-                  <td className="px-4 py-2.5 font-mono text-gray-100">{a.id}</td>
+                  <td className="px-4 py-2.5 font-mono text-gray-100 whitespace-nowrap">{a.id}</td>
                   <td className="px-4 py-2.5 font-mono text-gray-300">{a.password}</td>
-                  <td className="px-4 py-2.5 text-gray-200">{a.name}</td>
+                  <td className="px-4 py-2.5 text-gray-200 whitespace-nowrap">{a.name}</td>
                   <td className="px-4 py-2.5"><RoleBadge role={a.role} /></td>
                   <td className="px-4 py-2.5 text-gray-400">{orgName(a)}</td>
                 </tr>

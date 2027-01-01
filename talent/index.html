@@ -11,6 +11,8 @@
 <script src="talent-org.js?v=20270101b"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="talent-export.js?v=20270102"></script>
+<script src="vendor/workbuddy-cloud-sdk.js"></script>
+<script src="talent-cloud.js?v=20270103"></script>
 <style>
   html, body { background: #f4f7fd; }
   * { -webkit-tap-highlight-color: transparent; }
@@ -215,7 +217,8 @@ function Overview({ user }) {
     ['2', '三级角色账号（大区 / 小区 / 门店）与数据范围', `已可用：范围内 ${accounts.length} 个账号，按账号自动限定可见范围`, 'done'],
     ['3', '门店人才盘点表（编制 / 带训计划 / 全职工清单 / 好帮手）', '已接入：门店填报，导出 xlsx 沿用原模板', 'done'],
     ['4', '区经人才盘点表（区域汇总 / 20 门店位 / 异动清单 / 新店接任 / 带训计划 / 全职工名单）', '已接入：小区 / 大区填报，导出沿用 A区经表 + B区域全职工盘点表', 'done'],
-    ['5', '大区 / 小区分析仪表盘', '已接入：门店填报与导入汇总，按职级 / 小区 / 门店对比缺口、离职、招募与带训', 'done']
+    ['5', '大区 / 小区分析仪表盘', '已接入：门店填报与导入汇总，按职级 / 小区 / 门店对比缺口、离职、招募与带训', 'done'],
+    ['6', '云端共享（跨设备自动汇总）', '已接入：填报自动上传云端，同一账号换设备登录即带出最新数据；门店填完，小区 / 大区刷新即可看到', 'done']
   ];
   return (
     <div className="space-y-4 fade-in">
@@ -230,7 +233,7 @@ function Overview({ user }) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-sm font-semibold text-slate-900">系统建设进度</div>
-            <div className="text-xs text-slate-500 mt-0.5">组织与账号 → 门店盘点表 → 区经表 → 分析仪表盘，全流程已打通</div>
+            <div className="text-xs text-slate-500 mt-0.5">组织与账号 → 门店盘点表 → 区经表 → 分析仪表盘 → 云端同步，全流程已打通</div>
           </div>
           <span className="text-[11px] px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">全流程已就绪</span>
         </div>
@@ -448,7 +451,7 @@ const STAFF_COLS = [
 ];
 const HELPER_DAYS = [['mon', '周一'], ['tue', '周二'], ['wed', '周三'], ['thu', '周四'], ['fri', '周五'], ['sat', '周六'], ['sun', '周日']];
 
-function StoreReportView({ user }) {
+function StoreReportView({ user, syncTick }) {
   const sc = scopeOf(user);
   const isStore = user.role === 'store';
   const stores = sc.stores;
@@ -476,6 +479,12 @@ function StoreReportView({ user }) {
   }, [storeId]);
 
   useEffect(() => {
+    if (!store || !syncTick) return;
+    const r = loadReport(store.id);
+    if ((r.updatedAt || 0) > (report.updatedAt || 0)) { setReport(r); setSavedAt(r.updatedAt || 0); }
+  }, [syncTick]);
+
+  useEffect(() => {
     window.__talentBuildBase64 = async () => {
       if (!window.TalentExport) throw new Error('导出模块未加载');
       return await window.TalentExport.buildStoreBase64(report, store);
@@ -490,6 +499,7 @@ function StoreReportView({ user }) {
       next.storeId = storeId;
       next.updatedAt = Date.now();
       try { localStorage.setItem(REPORT_PREFIX + storeId, JSON.stringify(next)); } catch (e) {}
+      if (window.TalentCloud) window.TalentCloud.queue(user, 'store', storeId, next);
       setSavedAt(next.updatedAt);
       return next;
     });
@@ -553,7 +563,7 @@ function StoreReportView({ user }) {
         </div>
         {exportErr && <div className="mt-2 text-[11px] text-red-600">{exportErr}</div>}
         <div className="mt-2 text-[11px] text-slate-400 leading-5">
-          导出的文件以原模板（1、门店人才盘点-1230版）为母版写入，合并单元格、公式、下拉校验与批注保持原样。数据暂存在本机浏览器，换设备需重新填写或导入导出文件。
+          导出的文件以原模板（1、门店人才盘点-1230版）为母版写入，合并单元格、公式、下拉校验与批注保持原样。填写内容自动保存到云端（本机同时留一份离线缓存），同一账号换设备登录即可继续填写。
         </div>
       </Card>
 
@@ -801,7 +811,7 @@ function Bar({ label, value, max, color, text }) {
   );
 }
 
-function AreaReportView({ user }) {
+function AreaReportView({ user, syncTick }) {
   const sc = scopeOf(user);
   const areas = sc.areas || [];
   const [areaId, setAreaId] = useState(() => {
@@ -824,6 +834,12 @@ function AreaReportView({ user }) {
   }, [areaId]);
 
   useEffect(() => {
+    if (!area || !syncTick) return;
+    const r = loadAreaReport(area.id, area);
+    if ((r.updatedAt || 0) > (report.updatedAt || 0)) { setReport(r); setSavedAt(r.updatedAt || 0); }
+  }, [syncTick]);
+
+  useEffect(() => {
     window.__talentAreaBuildBase64 = async () => {
       if (!window.TalentExport) throw new Error('导出模块未加载');
       if (!area) throw new Error('未选择小区');
@@ -839,6 +855,7 @@ function AreaReportView({ user }) {
       next.areaId = areaId;
       next.updatedAt = Date.now();
       try { localStorage.setItem(AREA_PREFIX + areaId, JSON.stringify(next)); } catch (e) {}
+      if (window.TalentCloud) window.TalentCloud.queue(user, 'area', areaId, next);
       setSavedAt(next.updatedAt);
       return next;
     });
@@ -874,7 +891,7 @@ function AreaReportView({ user }) {
       });
     });
     const n = all.filter(x => x.report).length;
-    setMsg('已按本小区门店铺满 ' + ordered.length + ' 个门店位' + (n ? '，其中 ' + Math.min(n, AREA_COUNTS.slots) + ' 家带入门店填报数据' : '（本机暂无门店填报数据，可在「盘点表」页填写或导入门店导出的 xlsx）'));
+    setMsg('已按本小区门店铺满 ' + ordered.length + ' 个门店位' + (n ? '，其中 ' + Math.min(n, AREA_COUNTS.slots) + ' 家带入门店填报数据' : '（暂无门店填报数据，可在「盘点表」页填写或导入门店导出的 xlsx）'));
   };
   const fillPlans = () => {
     const rows = [];
@@ -885,7 +902,7 @@ function AreaReportView({ user }) {
       });
     });
     patch(r => { r.plans = rows.slice(0, AREA_COUNTS.plans); });
-    setMsg(rows.length ? '已从门店填报带入 ' + Math.min(rows.length, AREA_COUNTS.plans) + ' 条带训计划' : '本机暂无门店带训计划，可先在门店账号填写盘点表或导入门店导出的 xlsx');
+    setMsg(rows.length ? '已从门店填报带入 ' + Math.min(rows.length, AREA_COUNTS.plans) + ' 条带训计划' : '暂无门店带训计划，可先在门店账号填写盘点表或导入门店导出的 xlsx');
   };
   const fillRoster = () => {
     const rows = [];
@@ -897,7 +914,7 @@ function AreaReportView({ user }) {
       });
     });
     patch(r => { r.roster = rows.slice(0, AREA_COUNTS.roster); });
-    setMsg(rows.length ? '已从门店填报带入 ' + Math.min(rows.length, AREA_COUNTS.roster) + ' 名全职工' : '本机暂无门店全职工清单，可先在门店账号填写盘点表或导入门店导出的 xlsx');
+    setMsg(rows.length ? '已从门店填报带入 ' + Math.min(rows.length, AREA_COUNTS.roster) + ' 名全职工' : '暂无门店全职工清单，可先在门店账号填写盘点表或导入门店导出的 xlsx');
   };
 
   const onExport = async () => {
@@ -961,7 +978,7 @@ function AreaReportView({ user }) {
         {exportErr && <div className="mt-2 text-[11px] text-red-600">{exportErr}</div>}
         {msg && <div className="mt-2 text-[11px] text-indigo-600">{msg}</div>}
         <div className="mt-2 text-[11px] text-slate-400 leading-5">
-          导出以《2、区经人才盘点-1230版.xlsx》为母版：写入「A区经人才盘点表」（20 个门店位、异动清单、新店接任、带训计划、盘点总结）与「B区域全职工盘点表」（全职工名单），合并单元格、公式、下拉校验、批注与图形保持原样。数据暂存在本机浏览器。
+          导出以《2、区经人才盘点-1230版.xlsx》为母版：写入「A区经人才盘点表」（20 个门店位、异动清单、新店接任、带训计划、盘点总结）与「B区域全职工盘点表」（全职工名单），合并单元格、公式、下拉校验、批注与图形保持原样。填写内容自动保存到云端（本机同时留离线缓存）。
         </div>
       </Card>
 
@@ -1328,7 +1345,7 @@ function localStorageAreaReport(areaId) {
 function areaLabel(sc) { return ((sc.areas[0] || {}).name || '-'); }
 function storeLabel(sc) { const s = sc.stores[0] || {}; return s.short || s.name || '-'; }
 
-function DashboardView({ user }) {
+function DashboardView({ user, syncTick }) {
   const sc = scopeOf(user);
   const [tick, setTick] = useState(0);
   const [onlyFilled, setOnlyFilled] = useState(true);
@@ -1362,6 +1379,7 @@ function DashboardView({ user }) {
         if (!sc.areas.some(a => a.id === st.areaId)) { msgs.push(f.name + '：' + st.short + ' 不在管辖范围'); continue; }
         const rep = res.report; rep.storeId = st.id; rep.updatedAt = Date.now();
         localStorage.setItem(REPORT_PREFIX + st.id, JSON.stringify(rep));
+        if (window.TalentCloud) window.TalentCloud.queue(user, 'store', st.id, rep);
         msgs.push(st.short + ' 已导入（全职 ' + (rep.staff || []).length + ' 人 / 带训 ' + (rep.plans || []).length + ' 条）');
       } catch (err) {
         msgs.push(f.name + '：解析失败 ' + (err && err.message ? err.message : err));
@@ -1387,7 +1405,7 @@ function DashboardView({ user }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm font-semibold text-slate-900">分析仪表盘 · {user.role === 'region' ? (sc.regions[0] ? sc.regions[0].name : '大区') : user.role === 'area' ? areaLabel(sc) : storeLabel(sc)}</div>
-            <div className="text-xs text-slate-500 mt-0.5">数据来源：本机浏览器里各门店的盘点表填报 + 已导入的门店导出文件；覆盖 {sc.stores.length} 家门店，已填报 {filled.length} 家。</div>
+            <div className="text-xs text-slate-500 mt-0.5">数据来源：云端同步的各门店盘点表填报（含本机离线缓存）+ 已导入的门店导出文件；覆盖 {sc.stores.length} 家门店，已填报 {filled.length} 家。</div>
           </div>
           {canImport && (
             <div className="flex items-center gap-2 flex-wrap">
@@ -1612,10 +1630,37 @@ function ExportView() {
         <div className="text-xs text-slate-600 mt-2 leading-6">
           ① <b>门店人才盘点表</b>：进入「盘点表」页填写完成后点击「导出 xlsx」，以《1、门店人才盘点-1230版.xlsx》为母版写入（保留合并单元格、公式、下拉校验与批注）。<br />
           ② <b>区经人才盘点表</b>：进入「区经表」页（小区 / 大区账号）在「区域全职工编制盘点」下填写后点击「导出 xlsx」，以《2、区经人才盘点-1230版.xlsx》为母版写入 A区经表 + B区域全职工盘点表。<br />
-          ③ <b>汇总闭环</b>：门店导出 xlsx 后发给小区 / 大区，在「仪表盘」页用「导入门店盘点表（xlsx）」导入本机，即可在仪表盘看到小区 / 大区对比；数据仅保存在本机浏览器。
+          ③ <b>汇总闭环</b>：门店在「盘点表」填写后自动上传云端，小区 / 大区账号登录（或停留在页面约 20 秒自动刷新）即可在「仪表盘」看到汇总，无需再手工转发文件；历史 xlsx 仍可用「导入门店盘点表（xlsx）」补录。
         </div>
       </div>
     </Card>
+  );
+}
+
+/* ---------------- 云端同步状态 ---------------- */
+function fmtClock(ts) {
+  const d = new Date(ts);
+  const p = (n) => (n < 10 ? '0' + n : '' + n);
+  return p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function CloudBadge({ state, onSync }) {
+  if (!state) return null;
+  const map = {
+    online: ['bg-emerald-500', 'text-emerald-700 bg-emerald-50 border-emerald-200'],
+    syncing: ['bg-indigo-500 animate-pulse', 'text-indigo-700 bg-indigo-50 border-indigo-200'],
+    error: ['bg-amber-500', 'text-amber-700 bg-amber-50 border-amber-200'],
+    local: ['bg-slate-400', 'text-slate-600 bg-slate-100 border-slate-200']
+  };
+  const m = map[state.mode] || map.local;
+  const label = state.mode === 'online' ? ('云端已同步' + (state.lastAt ? ' ' + fmtClock(state.lastAt) : '')) : state.text;
+  const title = state.error
+    ? '云端同步异常：' + state.error + '（点击重试；本机仍可继续填写）'
+    : '数据自动保存到云端，跨设备共享；点击立即拉取最新';
+  return (
+    <button onClick={onSync} title={title}
+      className={'text-[10px] px-2 py-1 rounded-md border flex items-center gap-1.5 whitespace-nowrap ' + m[1]}>
+      <span className={'w-1.5 h-1.5 rounded-full ' + m[0]}></span>{label}
+    </button>
   );
 }
 
@@ -1625,11 +1670,25 @@ function App() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
   });
   const [tab, setTab] = useState('overview');
+  const [syncState, setSyncState] = useState(() => (window.TalentCloud ? window.TalentCloud.status() : null));
+  const [syncTick, setSyncTick] = useState(0);
 
   useEffect(() => {
     if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
     else localStorage.removeItem(SESSION_KEY);
   }, [user]);
+
+  useEffect(() => {
+    const onState = (e) => setSyncState(e.detail);
+    window.addEventListener('talent-sync-state', onState);
+    if (user && window.TalentCloud) {
+      window.TalentCloud.start(user, () => setSyncTick(t => t + 1));
+      setSyncState(window.TalentCloud.status());
+    } else if (!user && window.TalentCloud) {
+      window.TalentCloud.stop();
+    }
+    return () => window.removeEventListener('talent-sync-state', onState);
+  }, [user && user.id]);
 
   if (!user) return <LoginScreen onLogin={setUser} />;
 
@@ -1654,7 +1713,8 @@ function App() {
               <div className="text-[10px] text-slate-500 leading-tight">大区 · 小区 · 门店</div>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-wrap justify-end">
+            <CloudBadge state={syncState} onSync={() => { if (window.TalentCloud) window.TalentCloud.syncNow(user); }} />
             <div className="text-right min-w-0">
               <div className="text-xs text-slate-800 truncate">{user.name}</div>
               <div className="text-[10px] text-slate-500 truncate">{scopeText(user)}</div>
@@ -1676,9 +1736,9 @@ function App() {
         {tab === 'overview' && <Overview user={user} />}
         {tab === 'org' && <OrgTree user={user} />}
         {tab === 'accounts' && <AccountsView user={user} />}
-        {tab === 'report' && <StoreReportView user={user} />}
-        {tab === 'area' && <AreaReportView user={user} />}
-        {tab === 'dashboard' && <DashboardView user={user} />}
+        {tab === 'report' && <StoreReportView user={user} syncTick={syncTick} />}
+        {tab === 'area' && <AreaReportView user={user} syncTick={syncTick} />}
+        {tab === 'dashboard' && <DashboardView user={user} syncTick={syncTick} />}
         {tab === 'export' && <ExportView />}
       </main>
     </div>

@@ -9,6 +9,8 @@
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="talent-org.js?v=20270101b"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="talent-export.js?v=20270101"></script>
 <style>
   html, body { background: #07080c; }
   * { -webkit-tap-highlight-color: transparent; }
@@ -208,7 +210,7 @@ function Overview({ user }) {
   const steps = [
     ['1', '大区 → 小区 → 门店 组织架构与负责人', `已建立：${sc.regions.length} 个大区 / ${sc.areas.length} 个小区 / ${sc.stores.length} 家门店（已开业 ${openStores}）`, 'done'],
     ['2', '三级角色账号（大区 / 小区 / 门店）与数据范围', `已可用：范围内 ${accounts.length} 个账号，按账号自动限定可见范围`, 'done'],
-    ['3', '门店人才盘点表（编制 / 带训计划 / 全职工清单 / 好帮手）', '下一阶段接入，导出沿用原 xlsx 模板', 'todo'],
+    ['3', '门店人才盘点表（编制 / 带训计划 / 全职工清单 / 好帮手）', '已接入：门店填报，导出 xlsx 沿用原模板', 'done'],
     ['4', '区经人才盘点表（区域汇总 / 20 门店槽位 / 离职异动 / 新店接任 / 带训计划）', '下一阶段接入，导出沿用原 xlsx 模板', 'todo'],
     ['5', '大区 / 小区分析仪表盘', '待盘点数据接入后建立', 'todo']
   ];
@@ -227,7 +229,7 @@ function Overview({ user }) {
             <div className="text-sm font-semibold text-white">系统建设进度</div>
             <div className="text-xs text-gray-500 mt-0.5">先通账号与组织，再接盘点表与仪表盘</div>
           </div>
-          <span className="text-[11px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">阶段 1 已就绪</span>
+          <span className="text-[11px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">阶段 2 已就绪</span>
         </div>
         <div className="space-y-2.5">
           {steps.map(([no, title, desc, st]) => (
@@ -377,36 +379,356 @@ function AccountsView({ user }) {
   );
 }
 
-/* ---------------- 盘点表占位 ---------------- */
-function TemplatesView({ user }) {
-  const cards = [
-    { t: '门店人才盘点表', d: '1、全职工编制盘点（店长/主管/师傅/全职/离职/新店招人）· 2、带训计划 · 3、门店全职工盘点清单 · 4、好帮手盘点表', f: '导出模板：1、门店人才盘点-1230版.xlsx' },
-    { t: '区经人才盘点表', d: '1、区域全职工编制汇总 · 20 个门店编制槽位 · 2、三个月内离职及异动 · 3、新店接任计划（管理组/全职工）· 4、区域带训计划 · 区域全职工盘点明细', f: '导出模板：2、区经人才盘点-1230版.xlsx' }
-  ];
+/* ---------------- 门店盘点表填报 ---------------- */
+const REPORT_PREFIX = 'talent_report_v1_';
+const REPORT_MONTH = '1月';
+
+function emptyReport(storeId) {
+  return {
+    storeId: storeId || '', month: REPORT_MONTH, updatedAt: 0,
+    std: { '店长': 1, '主管': 1, '师傅': 1, '全职': 3 },
+    actual: { '店长': '', '主管': '', '师傅': '', '全职': '', '离职': '', '新店': '', '计划招募': '' },
+    plans: [], staff: [], helpers: []
+  };
+}
+function loadReport(storeId) {
+  try {
+    const raw = localStorage.getItem(REPORT_PREFIX + storeId);
+    if (raw) return Object.assign(emptyReport(storeId), JSON.parse(raw));
+  } catch (e) {}
+  return emptyReport(storeId);
+}
+
+const cellIn = 'w-full min-w-[72px] bg-gray-900 border border-gray-800 rounded-md px-2 py-1.5 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500';
+const cellDate = cellIn + ' min-w-[132px]';
+
+function TInput({ value, onChange, type = 'text', placeholder = '', className = '' }) {
+  return <input type={type} value={value === null || value === undefined ? '' : value}
+    onChange={e => onChange(e.target.value)} placeholder={placeholder} className={className || cellIn} />;
+}
+function TSel({ value, onChange, options }) {
+  return (
+    <select value={value || ''} onChange={e => onChange(e.target.value)} className={cellIn}>
+      <option value="">—</option>
+      {options.map(o => <option key={o} value={o}>{o}</option>)}
+    </select>
+  );
+}
+function RowDel({ onClick }) {
+  return <button onClick={onClick} title="删除本行" className="text-gray-600 hover:text-red-400 px-1.5 py-1 rounded border border-gray-800 hover:border-red-500/40 text-[11px]">删</button>;
+}
+function AddRowBtn({ onClick, disabled, label }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={`mt-3 text-[11px] px-3 py-1.5 rounded-lg border transition ${disabled ? 'border-gray-800 text-gray-600 cursor-not-allowed' : 'border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/10'}`}>
+      + {label}
+    </button>
+  );
+}
+function fmtTime(ts) {
+  if (!ts) return '尚未保存';
+  const d = new Date(ts);
+  const p = (n) => (n < 10 ? '0' + n : '' + n);
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' 已自动保存';
+}
+
+/* ---------------- 门店盘点表 ---------------- */
+const STAFF_COLS = [
+  ['name', '姓名', 'text', 80], ['position', '目前职位', 'sel', 92, ['店长', '主管', '师傅', '高级', '中级', '初级']],
+  ['joinDate', '入职日期', 'date', 132], ['posDate', '本职位开始日期', 'date', 132], ['age', '年龄', 'num', 64],
+  ['edu', '学历', 'sel', 86, ['本科', '大专', '其他']], ['keyCultivate', '重点培养', 'sel', 86, ['是']],
+  ['cultivateLevel', '培养职级', 'sel', 92, ['店长', '主管', '师傅', '高级']],
+  ['storeEval', '店长评价', 'sel', 96, ['合格', '待改进', '优秀']], ['areaEval', '区经评价', 'sel', 96, ['合格', '待改进', '优秀']],
+  ['potential', '发展潜力', 'sel', 86, ['1', '2', '3']],
+  ['reserve', '是否为储备', 'sel', 132, ['高级-储备师傅', '高级-储备主管', '师傅-储备主管', '主管-副店']],
+  ['note', '备注', 'text', 120]
+];
+const HELPER_DAYS = [['mon', '周一'], ['tue', '周二'], ['wed', '周三'], ['thu', '周四'], ['fri', '周五'], ['sat', '周六'], ['sun', '周日']];
+
+function StoreReportView({ user }) {
+  const sc = scopeOf(user);
+  const isStore = user.role === 'store';
+  const stores = sc.stores;
+  const [storeId, setStoreId] = useState(() => {
+    if (isStore) return stores[0] ? stores[0].id : '';
+    try {
+      const last = localStorage.getItem('talent_report_last_store');
+      if (last && stores.some(s => s.id === last)) return last;
+    } catch (e) {}
+    return stores[0] ? stores[0].id : '';
+  });
+  const store = stores.find(s => s.id === storeId) || null;
+  const [report, setReport] = useState(() => (store ? loadReport(store.id) : emptyReport('')));
+  const [savedAt, setSavedAt] = useState(report.updatedAt || 0);
+  const [exporting, setExporting] = useState(false);
+  const [exportErr, setExportErr] = useState('');
+
+  useEffect(() => {
+    if (!store) return;
+    const r = loadReport(store.id);
+    setReport(r);
+    setSavedAt(r.updatedAt || 0);
+    setExportErr('');
+    try { localStorage.setItem('talent_report_last_store', store.id); } catch (e) {}
+  }, [storeId]);
+
+  useEffect(() => {
+    window.__talentBuildBase64 = async () => {
+      if (!window.TalentExport) throw new Error('导出模块未加载');
+      return await window.TalentExport.buildStoreBase64(report, store);
+    };
+    window.__talentStoreInfo = store ? { id: store.id, short: store.short, name: store.name } : null;
+  }, [report, store]);
+
+  const patch = (fn) => {
+    setReport(prev => {
+      const next = JSON.parse(JSON.stringify(prev));
+      fn(next);
+      next.storeId = storeId;
+      next.updatedAt = Date.now();
+      try { localStorage.setItem(REPORT_PREFIX + storeId, JSON.stringify(next)); } catch (e) {}
+      setSavedAt(next.updatedAt);
+      return next;
+    });
+  };
+  const setField = (group, key, val) => patch(r => { r[group] = r[group] || {}; r[group][key] = val; });
+  const setRow = (group, i, key, val) => patch(r => { if (!r[group]) r[group] = []; while (r[group].length <= i) r[group].push({}); r[group][i][key] = val; });
+  const addRow = (group, max) => patch(r => { if (!r[group]) r[group] = []; if (r[group].length < max) r[group].push({}); });
+  const delRow = (group, i) => patch(r => { r[group] = (r[group] || []).filter((_, idx) => idx !== i); });
+
+  if (!store) {
+    return <Card className="fade-in"><EmptyHint title="当前范围内没有门店" desc="该账号下暂无门店，无法填报门店盘点表。" /></Card>;
+  }
+
+  const onExport = async () => {
+    if (!window.TalentExport) { setExportErr('导出模块未加载（vendor/jszip.min.js 或 talent-export.js 未能加载）'); return; }
+    setExporting(true); setExportErr('');
+    try {
+      await window.TalentExport.downloadStore(report, store);
+    } catch (e) {
+      setExportErr('导出失败：' + (e && e.message ? e.message : e));
+    }
+    setExporting(false);
+  };
+
+  const stdSum = ['店长', '主管', '师傅', '全职'].reduce((a, k) => a + Number(report.std[k] || 0), 0);
+  const actSum = ['店长', '主管', '师傅', '全职', '离职', '新店'].reduce((a, k) => a + Number(report.actual[k] || 0), 0);
+  const plans = report.plans || [], staff = report.staff || [], helpers = report.helpers || [];
+  const areaName = (sc.areas.find(a => a.id === store.areaId) || {}).name || '';
+
   return (
     <div className="space-y-4 fade-in">
-      <div className="grid gap-3 md:grid-cols-2">
-        {cards.map(c => (
-          <Card key={c.t} className="p-5">
-            <div className="flex items-center justify-between">
-              <div className="text-sm font-semibold text-white">{c.t}</div>
-              <span className="text-[11px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">下一阶段接入</span>
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="text-sm font-semibold text-white">{store.short} · 1月人才盘点表</div>
+              {store.status !== '已开业' && <span className="text-[11px] text-amber-400/80">{store.status}</span>}
             </div>
-            <div className="text-xs text-gray-400 mt-2 leading-6">{c.d}</div>
-            <div className="text-[11px] text-gray-600 mt-3">{c.f}</div>
-          </Card>
-        ))}
-      </div>
-      <EmptyHint title="盘点表填报与导出将在下一阶段接入" desc="导出会直接沿用原 xlsx 模板版式（含合并单元格与公式），确保下载后的文件与原模板一致；当前账号与组织范围已就绪，后续仪表盘会按大区 / 小区 / 门店自动汇总。" />
+            <div className="text-[11px] text-gray-500 mt-1">
+              店长 {store.manager} · {areaName} · {fmtTime(savedAt)}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {!isStore && (
+              <select value={storeId} onChange={e => setStoreId(e.target.value)}
+                className="bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-indigo-500 max-w-[260px]">
+                {sc.areas.map(a => (
+                  <optgroup key={a.id} label={a.name}>
+                    {sc.stores.filter(x => x.areaId === a.id).map(x => (
+                      <option key={x.id} value={x.id}>{x.short}{x.status !== '已开业' ? '（' + x.status + '）' : ''}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            )}
+            <button onClick={onExport} disabled={exporting}
+              className={`text-xs px-3.5 py-2 rounded-lg font-medium text-white transition ${exporting ? 'bg-indigo-600/50 cursor-wait' : 'bg-indigo-600 hover:bg-indigo-500'}`}>
+              {exporting ? '正在生成…' : '导出 xlsx'}
+            </button>
+          </div>
+        </div>
+        {exportErr && <div className="mt-2 text-[11px] text-red-400">{exportErr}</div>}
+        <div className="mt-2 text-[11px] text-gray-600 leading-5">
+          导出的文件以原模板（1、门店人才盘点-1230版）为母版写入，合并单元格、公式、下拉校验与批注保持原样。数据暂存在本机浏览器，换设备需重新填写或导入导出文件。
+        </div>
+      </Card>
+
+      {/* 1、编制盘点 */}
+      <Card className="p-5">
+        <div className="text-sm font-semibold text-white">1、全职工编制盘点表</div>
+        <div className="overflow-x-auto mt-3">
+          <table className="w-full max-w-xl text-xs min-w-[400px]">
+            <thead className="text-gray-500">
+              <tr>
+                <th className="text-left px-2 py-1.5 font-medium">职级</th>
+                <th className="px-2 py-1.5 font-medium">标配</th>
+                <th className="px-2 py-1.5 font-medium">实际</th>
+                <th className="px-2 py-1.5 font-medium">差异</th>
+              </tr>
+            </thead>
+            <tbody>
+              {['店长', '主管', '师傅', '全职'].map(k => {
+                const diff = Number(report.std[k] || 0) - Number(report.actual[k] || 0);
+                return (
+                  <tr key={k} className="border-t border-gray-800/70">
+                    <td className="px-2 py-1.5 text-gray-300 whitespace-nowrap">{k}</td>
+                    <td className="px-2 py-1.5"><TInput type="number" value={report.std[k]} onChange={v => setField('std', k, v)} className={cellIn + ' text-center'} /></td>
+                    <td className="px-2 py-1.5"><TInput type="number" value={report.actual[k]} onChange={v => setField('actual', k, v)} className={cellIn + ' text-center'} /></td>
+                    <td className={`px-2 py-1.5 text-center ${diff > 0 ? 'text-amber-300' : diff < 0 ? 'text-emerald-300' : 'text-gray-500'}`}>{isNaN(diff) ? '-' : diff}</td>
+                  </tr>
+                );
+              })}
+              {[['离职', '离职（已知+预估）'], ['新店', '区经统筹新店招人']].map(([k, label]) => (
+                <tr key={k} className="border-t border-gray-800/70">
+                  <td className="px-2 py-1.5 text-gray-300 whitespace-nowrap">{label}</td>
+                  <td className="px-2 py-1.5 text-center text-gray-600">—</td>
+                  <td className="px-2 py-1.5"><TInput type="number" value={report.actual[k]} onChange={v => setField('actual', k, v)} className={cellIn + ' text-center'} /></td>
+                  <td className="px-2 py-1.5 text-center text-gray-500">{Number(report.actual[k] || 0) || '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
+          <div>
+            <div className="text-[11px] text-gray-500 mb-1">本月计划招募人数</div>
+            <TInput type="number" value={report.actual['计划招募']} onChange={v => setField('actual', '计划招募', v)} className={cellIn + ' w-28 text-center'} />
+          </div>
+          <div className="text-[11px] text-gray-500 leading-5">
+            合计：标配 <span className="text-gray-300">{stdSum}</span> · 实际 <span className="text-gray-300">{actSum}</span> · 差异 <span className={stdSum - actSum > 0 ? 'text-amber-300' : 'text-gray-300'}>{stdSum - actSum}</span>
+            <div className="text-gray-600">模板中「差异」列与「合计」「带训/招募计划清单」为公式，导出后由 Excel 自动计算。</div>
+          </div>
+        </div>
+      </Card>
+
+      {/* 2、带训计划表 */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold text-white">2、带训计划表 <span className="text-[11px] text-gray-600 font-normal ml-1">{plans.length} / 7 行</span></div>
+        </div>
+        <div className="overflow-x-auto mt-3">
+          <table className="w-full text-xs min-w-[860px]">
+            <thead className="text-gray-500">
+              <tr>
+                <th className="text-left px-2 py-1.5 font-medium">学员姓名</th>
+                <th className="text-left px-2 py-1.5 font-medium">带训人姓名</th>
+                <th className="text-left px-2 py-1.5 font-medium">带训什么职级</th>
+                <th className="text-left px-2 py-1.5 font-medium">带训周期</th>
+                <th className="text-left px-2 py-1.5 font-medium">开始时间</th>
+                <th className="text-left px-2 py-1.5 font-medium">结束时间</th>
+                <th className="text-left px-2 py-1.5 font-medium">备注</th>
+                <th className="px-2 py-1.5"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {plans.map((p, i) => (
+                <tr key={i} className="border-t border-gray-800/70">
+                  <td className="px-2 py-1.5"><TInput value={p.name} onChange={v => setRow('plans', i, 'name', v)} placeholder="姓名" /></td>
+                  <td className="px-2 py-1.5"><TInput value={p.trainer} onChange={v => setRow('plans', i, 'trainer', v)} placeholder="带训人" /></td>
+                  <td className="px-2 py-1.5"><TSel value={p.level} onChange={v => setRow('plans', i, 'level', v)} options={['店长', '主管', '师傅', '高级', '中级']} /></td>
+                  <td className="px-2 py-1.5"><TSel value={p.cycle} onChange={v => setRow('plans', i, 'cycle', v)} options={['22-24天', '25天', '40天']} /></td>
+                  <td className="px-2 py-1.5"><TInput type="date" value={p.start} onChange={v => setRow('plans', i, 'start', v)} className={cellDate} /></td>
+                  <td className="px-2 py-1.5"><TInput type="date" value={p.end} onChange={v => setRow('plans', i, 'end', v)} className={cellDate} /></td>
+                  <td className="px-2 py-1.5"><TInput value={p.note} onChange={v => setRow('plans', i, 'note', v)} placeholder="备注" /></td>
+                  <td className="px-2 py-1.5 text-center"><RowDel onClick={() => delRow('plans', i)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {plans.length === 0 && <div className="text-[11px] text-gray-600 mt-2">暂无带训计划，点击下方按钮添加。</div>}
+        <AddRowBtn onClick={() => addRow('plans', 7)} disabled={plans.length >= 7} label="添加带训计划（最多 7 行）" />
+      </Card>
+
+      {/* 3、门店全职工盘点清单 */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold text-white">3、门店全职工盘点清单 <span className="text-[11px] text-gray-600 font-normal ml-1">{staff.length} / 13 行</span></div>
+        </div>
+        <div className="overflow-x-auto mt-3">
+          <table className="w-full text-xs min-w-[1500px]">
+            <thead className="text-gray-500">
+              <tr>
+                {STAFF_COLS.map(([k, label, type, w, opts]) => <th key={k} className="text-left px-2 py-1.5 font-medium whitespace-nowrap">{label}</th>)}
+                <th className="px-2 py-1.5"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {staff.map((st, i) => (
+                <tr key={i} className="border-t border-gray-800/70">
+                  {STAFF_COLS.map(([k, label, type, w, opts]) => (
+                    <td key={k} className="px-2 py-1.5">
+                      {type === 'sel' ? <TSel value={st[k]} onChange={v => setRow('staff', i, k, v)} options={opts} />
+                        : type === 'date' ? <TInput type="date" value={st[k]} onChange={v => setRow('staff', i, k, v)} className={cellDate} />
+                        : type === 'num' ? <TInput type="number" value={st[k]} onChange={v => setRow('staff', i, k, v)} className={cellIn + ' text-center'} />
+                        : <TInput value={st[k]} onChange={v => setRow('staff', i, k, v)} />}
+                    </td>
+                  ))}
+                  <td className="px-2 py-1.5 text-center"><RowDel onClick={() => delRow('staff', i)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {staff.length === 0 && <div className="text-[11px] text-gray-600 mt-2">暂无人员，点击下方按钮添加。明细行对应模板第 19–31 行（示例行不覆盖）。</div>}
+        <AddRowBtn onClick={() => addRow('staff', 13)} disabled={staff.length >= 13} label="添加盘点人员（最多 13 行）" />
+        <div className="text-[11px] text-gray-600 mt-2 leading-5">
+          发展潜力：1 = 可以升迁，2 = 3-6 个月可升迁，3 = 维持现状（店长无须自评）；区经评价由小区 / 大区填写，店长可先留空。
+        </div>
+      </Card>
+
+      {/* 4、好帮手盘点表 */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold text-white">4、好帮手盘点表 <span className="text-[11px] text-gray-600 font-normal ml-1">{helpers.length} / 13 行</span></div>
+        </div>
+        <div className="overflow-x-auto mt-3">
+          <table className="w-full text-xs min-w-[1180px]">
+            <thead className="text-gray-500">
+              <tr>
+                <th className="text-left px-2 py-1.5 font-medium">姓名</th>
+                {HELPER_DAYS.map(([k, label]) => <th key={k} className="text-left px-2 py-1.5 font-medium">{label}</th>)}
+                <th className="text-left px-2 py-1.5 font-medium">周工时合计</th>
+                <th className="text-left px-2 py-1.5 font-medium">月工时合计</th>
+                <th className="text-left px-2 py-1.5 font-medium">备注</th>
+                <th className="px-2 py-1.5"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {helpers.map((h, i) => (
+                <tr key={i} className="border-t border-gray-800/70">
+                  <td className="px-2 py-1.5"><TInput value={h.name} onChange={v => setRow('helpers', i, 'name', v)} placeholder="姓名" /></td>
+                  {HELPER_DAYS.map(([k]) => (
+                    <td key={k} className="px-2 py-1.5"><TInput value={h[k]} onChange={v => setRow('helpers', i, k, v)} placeholder="11:00-14:00" className={cellIn + ' min-w-[98px]'} /></td>
+                  ))}
+                  <td className="px-2 py-1.5"><TInput type="number" value={h.weekHours} onChange={v => setRow('helpers', i, 'weekHours', v)} className={cellIn + ' text-center'} /></td>
+                  <td className="px-2 py-1.5"><TInput type="number" value={h.monthHours} onChange={v => setRow('helpers', i, 'monthHours', v)} className={cellIn + ' text-center'} /></td>
+                  <td className="px-2 py-1.5"><TInput value={h.note} onChange={v => setRow('helpers', i, 'note', v)} placeholder="备注" /></td>
+                  <td className="px-2 py-1.5 text-center"><RowDel onClick={() => delRow('helpers', i)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {helpers.length === 0 && <div className="text-[11px] text-gray-600 mt-2">暂无好帮手，点击下方按钮添加。</div>}
+        <AddRowBtn onClick={() => addRow('helpers', 13)} disabled={helpers.length >= 13} label="添加好帮手（最多 13 行）" />
+      </Card>
     </div>
   );
 }
 
-/* ---------------- 导出占位 ---------------- */
+/* ---------------- 导出中心 ---------------- */
 function ExportView() {
   return (
     <Card className="fade-in">
-      <EmptyHint title="导出中心（待接入）" desc="后续将支持按当前账号范围导出：门店人才盘点表、区经人才盘点表，导出格式与原 xlsx 模板保持一致。" />
+      <div className="p-5">
+        <div className="text-sm font-semibold text-white">导出中心</div>
+        <div className="text-xs text-gray-400 mt-2 leading-6">
+          门店人才盘点表导出已接入：进入「盘点表」页填写完成后点击「导出 xlsx」，下载文件以原 xlsx 模板为母版（保留合并单元格、公式、下拉校验与批注）。<br />
+          区经人才盘点表的填报与导出（区域汇总、20 个门店槽位、离职异动、新店接任、带训计划）下一阶段接入。
+        </div>
+      </div>
     </Card>
   );
 }
@@ -429,7 +751,7 @@ function App() {
     { id: 'overview', label: '概览' },
     { id: 'org', label: '组织架构' },
     ...(user.role === 'region' || user.role === 'area' ? [{ id: 'accounts', label: '账号管理' }] : []),
-    { id: 'templates', label: '盘点表' },
+    { id: 'report', label: '盘点表' },
     { id: 'export', label: '导出' }
   ];
 
@@ -466,7 +788,7 @@ function App() {
         {tab === 'overview' && <Overview user={user} />}
         {tab === 'org' && <OrgTree user={user} />}
         {tab === 'accounts' && <AccountsView user={user} />}
-        {tab === 'templates' && <TemplatesView user={user} />}
+        {tab === 'report' && <StoreReportView user={user} />}
         {tab === 'export' && <ExportView />}
       </main>
     </div>

@@ -1,16 +1,16 @@
 /* ================= 人才盘点系统 · 云端同步层 =================
-   后端：WorkBuddy 云服务（PostgreSQL + PostgREST 风格 RPC）
-   - 拉取：talent_fetch_reports(账号, 密码)  → 仅返回本账号范围内的填报
-   - 上传：talent_save_report(账号, 密码, 类型, 记录ID, 数据) → 服务端校验账号与范围后 upsert
+   后端：Supabase 项目 ltjmbmgofjqeezoskqrc（与门店带训追踪系统共用同一个项目、同一个 publishable key）
+   - 拉取：rpc talent_fetch_reports(账号, 密码)  → 仅返回本账号范围内的填报
+   - 上传：rpc talent_save_report(账号, 密码, 类型, 记录ID, 数据) → 服务端校验账号与范围后 upsert
+   - 数据表 talent_accounts / talent_reports 开启 RLS 且未授予 anon 直连权限，只能经上面两个函数访问
    - 本机 localStorage 作为离线缓存：离线照常填写，联网后自动补传；每 20 秒拉取一次
    ============================================================= */
 (function () {
   'use strict';
 
   var CFG = {
-    endpoint: 'https://talent-inventory-76035.app.workbuddy.host',
-    oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-    publishableKey: 'wbpk_ecjWva5DMkjKYyu8F2U4tx_OECxDt67zh5oyY49vxamsMkxzRsBKLdz'
+    url: 'https://ltjmbmgofjqeezoskqrc.supabase.co',
+    key: 'sb_publishable_KrCOzlUPTcrb8S4-ajTjww_EhKibtaC'
   };
   var REPORT_PREFIX = 'talent_report_v1_';
   var AREA_PREFIX = 'talent_area_v1_';
@@ -60,21 +60,37 @@
   function keyOf(kind, refId) { return (kind === 'area' ? AREA_PREFIX : REPORT_PREFIX) + refId; }
   function metaKey(kind, refId) { return kind + ':' + refId; }
 
-  function getClient() {
-    if (client) return client;
-    var WC = window.WorkBuddyCloud;
-    if (!WC || typeof WC.createWorkBuddyCloud !== 'function') { initErr = '云端组件未加载'; return null; }
-    try {
-      client = WC.createWorkBuddyCloud({
-        endpoint: CFG.endpoint,
-        oauthRelayBaseUrl: CFG.oauthRelayBaseUrl,
-        publishableKey: CFG.publishableKey
+  function rpc(name, payload) {
+    if (typeof fetch !== 'function') return Promise.resolve({ ok: false, code: 'NOFETCH', error: '浏览器不支持网络请求' });
+    return fetch(CFG.url + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: {
+        'apikey': CFG.key,
+        'Authorization': 'Bearer ' + CFG.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload || {})
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (!res.ok) {
+          return {
+            ok: false,
+            code: (data && data.code) || String(res.status),
+            error: (data && (data.message || data.msg || data.error_description)) || ('HTTP ' + res.status),
+            status: res.status
+          };
+        }
+        return { ok: true, data: data };
       });
-    } catch (e) {
-      initErr = (e && e.message) || '云端初始化失败';
-      return null;
-    }
-    return client;
+    }, function (e) {
+      return { ok: false, code: 'NETWORK', error: (e && e.message) || '网络异常' };
+    });
+  }
+  function isFatal(res) {
+    var t = String((res && res.code) || '') + ' ' + String((res && res.error) || '');
+    return /42501|28000|22023|invalid_credentials|forbidden|invalid_data/.test(t);
   }
   function credOf(userId) {
     var list = window.TALENT_ACCOUNTS || [];
@@ -86,11 +102,12 @@
   function rpcError(err) {
     if (!err) return '未知错误';
     var c = String(err.code || '');
-    var m = String(err.message || '');
+    var m = String(err.message || err.error || '');
     if (c === '28000' || /invalid_credentials/.test(m)) return '账号校验未通过';
     if (c === '42501' || /forbidden/.test(m)) return '无权限操作该记录';
     if (c === '22023' || /invalid_data/.test(m)) return '数据格式无效';
-    if (c === 'PGRST202' || /does not exist|not find/i.test(m)) return '云端接口未就绪';
+    if (c === 'PGRST202' || /does not exist|not find|Could not find/i.test(m)) return '云端接口未就绪';
+    if (c === 'NETWORK' || c === 'NOFETCH') return '网络异常';
     return m || ('错误 ' + c);
   }
 
@@ -128,34 +145,26 @@
 
   /* ---------- 云端调用 ---------- */
   function fetchAll(user) {
-    var c = getClient();
-    if (!c) return Promise.resolve({ ok: false, error: initErr });
     var cr = credOf(user.id);
     if (!cr) return Promise.resolve({ ok: false, error: '账号信息缺失' });
-    return c.database.rpc('talent_fetch_reports', { p_code: cr.code, p_password: cr.password }).then(function (res) {
-      if (res && res.error) return { ok: false, error: rpcError(res.error) };
-      return { ok: true, rows: (res && res.data) || [] };
-    }, function (e) {
-      return { ok: false, error: (e && e.message) || '网络异常' };
+    return rpc('talent_fetch_reports', { p_code: cr.code, p_password: cr.password }).then(function (res) {
+      if (!res.ok) return { ok: false, error: rpcError(res), code: res.code };
+      return { ok: true, rows: Array.isArray(res.data) ? res.data : [] };
     });
   }
 
   function pushOne(user, kind, refId, data) {
-    var c = getClient();
-    if (!c) return Promise.resolve({ ok: false, error: initErr });
     var cr = credOf(user.id);
     if (!cr) return Promise.resolve({ ok: false, error: '账号信息缺失' });
     var payload = {
       p_code: cr.code, p_password: cr.password,
       p_kind: kind, p_ref_id: refId, p_data: clone(data)
     };
-    return c.database.rpc('talent_save_report', payload).then(function (res) {
-      if (res && res.error) return { ok: false, error: rpcError(res.error), code: String((res.error && res.error.code) || '') };
-      var out = res && res.data;
+    return rpc('talent_save_report', payload).then(function (res) {
+      if (!res.ok) return { ok: false, error: rpcError(res), code: res.code };
+      var out = res.data;
       var row = Array.isArray(out) ? out[0] : out;
       return { ok: true, updatedAt: (row && row.updated_at) || new Date().toISOString() };
-    }, function (e) {
-      return { ok: false, error: (e && e.message) || '网络异常' };
     });
   }
 
@@ -252,7 +261,7 @@
         flush();
         return;
       }
-      if (res.code === '42501' || res.code === '28000' || res.code === '22023') {
+      if (isFatal(res)) {
         // 权限/账号/格式问题不会靠重试自愈：移出队列并提示
         delete pending[mk];
         saveJSON(PENDING_KEY, pending);
@@ -312,7 +321,7 @@
     currentUser = user;
     onRemoteChange = onUpdate || null;
     if (!user) return;
-    if (!getClient()) { setState('local', '本机模式（云端未连接）', initErr); return; }
+    if (typeof fetch !== 'function') { setState('local', '本机模式（云端未连接）', '浏览器不支持网络请求'); return; }
     setState('syncing', '连接云端…', '');
     bindListeners();
     pull(user).then(function (res) {
@@ -355,6 +364,6 @@
     queue: queue,
     status: status,
     allowed: allowed,
-    _debug: function () { return { pending: pending, meta: meta, state: state, initErr: initErr }; }
+    _debug: function () { return { pending: pending, meta: meta, state: state }; }
   };
 })();

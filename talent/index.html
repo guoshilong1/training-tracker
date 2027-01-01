@@ -12,16 +12,19 @@
 <script src="vendor/jszip.min.js"></script>
 <script src="talent-export.js?v=20270101"></script>
 <style>
-  html, body { background: #07080c; }
+  html, body { background: #f4f7fd; }
   * { -webkit-tap-highlight-color: transparent; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: #2a2f3a; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   ::-webkit-scrollbar-track { background: transparent; }
+  .app-bg { background: linear-gradient(180deg, #e8efff 0%, #f5f8fe 220px, #f7f9fe 100%); }
+  select option { color: #0f172a; background: #ffffff; }
   .fade-in { animation: fade .22s ease-out; }
   @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 </style>
 </head>
-<body class="text-gray-200 antialiased">
+<body class="text-slate-800 antialiased">
 <div id="root"></div>
 
 <script type="text/babel">
@@ -33,9 +36,9 @@ const SESSION_KEY = 'talent_user_v1';
 
 const ROLE_LABEL = { region: '大区负责人', area: '小区负责人', store: '门店店长' };
 const ROLE_BADGE = {
-  region: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  area: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  store: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+  region: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+  area: 'bg-sky-50 text-sky-700 border-sky-200',
+  store: 'bg-emerald-100 text-emerald-700 border-emerald-500/30'
 };
 
 function scopeOf(user) {
@@ -94,46 +97,46 @@ function LoginScreen({ onLogin }) {
     onLogin({ id: acc.id, name: acc.name, role: acc.role, refId: acc.refId });
   };
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gray-950">
-      <div className="w-full max-w-sm bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-2xl fade-in">
+    <div className="min-h-screen flex items-center justify-center p-4 app-bg">
+      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-xl shadow-indigo-200/60 fade-in">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg">盘</div>
           <div>
-            <h1 className="text-lg font-bold text-white">人才盘点系统</h1>
-            <p className="text-xs text-gray-500">大区 · 小区 · 门店 三级盘点</p>
+            <h1 className="text-lg font-bold text-slate-900">人才盘点系统</h1>
+            <p className="text-xs text-slate-500">大区 · 小区 · 门店 三级盘点</p>
           </div>
         </div>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="block text-xs text-gray-500 mb-1.5">账号</label>
+            <label className="block text-xs text-slate-500 mb-1.5">账号</label>
             <input type="text" value={account} onChange={e => setAccount(e.target.value)} autoFocus
               placeholder="请输入账号"
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500" />
+              className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1.5">密码</label>
+            <label className="block text-xs text-slate-500 mb-1.5">密码</label>
             <input type="password" value={password} onChange={e => setPassword(e.target.value)}
               placeholder="请输入密码"
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500" />
+              className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
           </div>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p className="text-xs text-red-600">{error}</p>}
           <button type="submit" disabled={!account.trim() || !password}
             className={`w-full py-2.5 rounded-lg text-sm font-medium text-white transition ${!account.trim() || !password ? 'bg-indigo-600/50 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500'}`}>
             登录
           </button>
         </form>
         {ORG.demoMode ? (
-          <div className="mt-6 pt-4 border-t border-gray-800 text-[11px] leading-5 text-gray-500">
-            <div className="text-gray-400 mb-1">演示账号（密码与账号相同）</div>
+          <div className="mt-6 pt-4 border-t border-slate-200 text-[11px] leading-5 text-slate-500">
+            <div className="text-slate-600 mb-1">演示账号（密码与账号相同）</div>
             <div>大区：D01　小区：A01 / A02　门店：S001 / S002 / S003</div>
           </div>
         ) : (
-          <div className="mt-6 pt-4 border-t border-gray-800 text-[11px] leading-5 text-gray-500">
-            <div className="text-gray-400 mb-1">账号规则</div>
-            <div>大区：<span className="text-gray-300">666</span>（密码同账号）</div>
-            <div>小区：<span className="text-gray-300">000 – 007</span>（密码同账号，见下发清单）</div>
-            <div>门店：<span className="text-gray-300">4 位数字编号</span>（0001–0105，见下发清单），初始密码 123456</div>
-            <div className="text-gray-600 mt-1">忘记账号可向所属小区 / 大区负责人索取清单。</div>
+          <div className="mt-6 pt-4 border-t border-slate-200 text-[11px] leading-5 text-slate-500">
+            <div className="text-slate-600 mb-1">账号规则</div>
+            <div>大区：<span className="text-slate-700">666</span>（密码同账号）</div>
+            <div>小区：<span className="text-slate-700">000 – 007</span>（密码同账号，见下发清单）</div>
+            <div>门店：<span className="text-slate-700">4 位数字编号</span>（0001–0105，见下发清单），初始密码 123456</div>
+            <div className="text-slate-400 mt-1">忘记账号可向所属小区 / 大区负责人索取清单。</div>
           </div>
         )}
       </div>
@@ -143,14 +146,14 @@ function LoginScreen({ onLogin }) {
 
 /* ---------------- 公共小组件 ---------------- */
 function Card({ children, className = '' }) {
-  return <div className={`bg-gray-900 border border-gray-800 rounded-xl ${className}`}>{children}</div>;
+  return <div className={`bg-white border border-slate-200 rounded-xl shadow-sm shadow-slate-200/60 ${className}`}>{children}</div>;
 }
-function Stat({ label, value, sub, accent = 'text-white' }) {
+function Stat({ label, value, sub, accent = 'text-slate-900' }) {
   return (
     <Card className="p-4">
-      <div className="text-[11px] text-gray-500">{label}</div>
+      <div className="text-[11px] text-slate-500">{label}</div>
       <div className={`text-2xl font-bold mt-1 ${accent}`}>{value}</div>
-      {sub && <div className="text-[11px] text-gray-600 mt-1">{sub}</div>}
+      {sub && <div className="text-[11px] text-slate-400 mt-1">{sub}</div>}
     </Card>
   );
 }
@@ -160,9 +163,9 @@ function RoleBadge({ role }) {
 function EmptyHint({ title, desc }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
-      <div className="w-12 h-12 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center text-gray-500 text-lg mb-3">⌛</div>
-      <div className="text-sm font-medium text-gray-300">{title}</div>
-      <div className="text-xs text-gray-500 mt-1.5 max-w-md leading-5">{desc}</div>
+      <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 text-lg mb-3">⌛</div>
+      <div className="text-sm font-medium text-slate-700">{title}</div>
+      <div className="text-xs text-slate-500 mt-1.5 max-w-md leading-5">{desc}</div>
     </div>
   );
 }
@@ -172,30 +175,30 @@ function AreaBlock({ area, stores, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   const openCount = stores.filter(s => s.status === '已开业').length;
   return (
-    <div className="rounded-lg border border-gray-800 bg-gray-800/30 p-4">
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 text-left">
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <span className="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">小区</span>
-          <span className="text-[13px] font-medium text-gray-100 truncate">{area.name}</span>
-          <span className="text-xs text-gray-500">负责人：{area.manager}</span>
+          <span className="text-[11px] px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">小区</span>
+          <span className="text-[13px] font-medium text-slate-900 truncate">{area.name}</span>
+          <span className="text-xs text-slate-500">负责人：{area.manager}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] text-gray-500 whitespace-nowrap">{stores.length} 家门店{openCount !== stores.length ? `（已开业 ${openCount}）` : ''}</span>
-          <span className="text-[11px] text-gray-500">{open ? '收起' : '展开'}</span>
+          <span className="text-[11px] text-slate-500 whitespace-nowrap">{stores.length} 家门店{openCount !== stores.length ? `（已开业 ${openCount}）` : ''}</span>
+          <span className="text-[11px] text-slate-500">{open ? '收起' : '展开'}</span>
         </div>
       </button>
       {open && (
         <div className="mt-3 grid gap-2 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {stores.map(s => (
-            <div key={s.id} className="rounded-md bg-gray-900 border border-gray-800 px-3 py-2 min-w-0">
-              <div className="text-[12px] text-gray-200 leading-5 break-words">{s.name}</div>
-              <div className="text-[11px] text-gray-500 mt-0.5 flex items-center justify-between gap-2">
+            <div key={s.id} className="rounded-md bg-white border border-slate-200 px-3 py-2 min-w-0">
+              <div className="text-[12px] text-slate-800 leading-5 break-words">{s.name}</div>
+              <div className="text-[11px] text-slate-500 mt-0.5 flex items-center justify-between gap-2">
                 <span className="truncate">店长：{s.manager}</span>
-                {s.status !== '已开业' && <span className="shrink-0 text-amber-400/80">{s.status}</span>}
+                {s.status !== '已开业' && <span className="shrink-0 text-amber-600">{s.status}</span>}
               </div>
             </div>
           ))}
-          {stores.length === 0 && <div className="text-[11px] text-gray-600 py-2">暂无门店</div>}
+          {stores.length === 0 && <div className="text-[11px] text-slate-400 py-2">暂无门店</div>}
         </div>
       )}
     </div>
@@ -217,27 +220,27 @@ function Overview({ user }) {
   return (
     <div className="space-y-4 fade-in">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Stat label="大区" value={sc.regions.length} sub={sc.regions.map(r => r.name).join('、') || '—'} />
-        <Stat label="小区" value={sc.areas.length} sub={user.role === 'region' ? sc.areas.map(a => a.manager).join('、') : '管辖范围内'} />
-        <Stat label="门店" value={sc.stores.length} sub={`已开业 ${openStores} · 未开业 ${sc.stores.length - openStores}`} />
-        <Stat label="账号" value={accounts.length} sub="已配置负责人账号" />
+        <Stat label="大区" accent="text-indigo-600" value={sc.regions.length} sub={sc.regions.map(r => r.name).join('、') || '—'} />
+        <Stat label="小区" accent="text-sky-600" value={sc.areas.length} sub={user.role === 'region' ? sc.areas.map(a => a.manager).join('、') : '管辖范围内'} />
+        <Stat label="门店" accent="text-emerald-600" value={sc.stores.length} sub={`已开业 ${openStores} · 未开业 ${sc.stores.length - openStores}`} />
+        <Stat label="账号" accent="text-violet-600" value={accounts.length} sub="已配置负责人账号" />
       </div>
 
       <Card className="p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="text-sm font-semibold text-white">系统建设进度</div>
-            <div className="text-xs text-gray-500 mt-0.5">先通账号与组织，再接盘点表与仪表盘</div>
+            <div className="text-sm font-semibold text-slate-900">系统建设进度</div>
+            <div className="text-xs text-slate-500 mt-0.5">先通账号与组织，再接盘点表与仪表盘</div>
           </div>
-          <span className="text-[11px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">阶段 2 已就绪</span>
+          <span className="text-[11px] px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">阶段 2 已就绪</span>
         </div>
         <div className="space-y-2.5">
           {steps.map(([no, title, desc, st]) => (
-            <div key={no} className="flex items-start gap-3 rounded-lg bg-gray-800/40 border border-gray-800 px-3 py-2.5">
-              <div className={`w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 ${st === 'done' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-gray-800 text-gray-500'}`}>{st === 'done' ? '✓' : no}</div>
+            <div key={no} className="flex items-start gap-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5">
+              <div className={`w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 ${st === 'done' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{st === 'done' ? '✓' : no}</div>
               <div className="min-w-0">
-                <div className="text-[13px] text-gray-200">{title}</div>
-                <div className="text-[11px] text-gray-500 mt-0.5">{desc}</div>
+                <div className="text-[13px] text-slate-800">{title}</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">{desc}</div>
               </div>
             </div>
           ))}
@@ -246,13 +249,13 @@ function Overview({ user }) {
 
       <Card className="p-5">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-sm font-semibold text-white">我的数据范围</div>
-          {user.role !== 'store' && <div className="text-[11px] text-gray-500">点击小区可展开 / 收起门店</div>}
+          <div className="text-sm font-semibold text-slate-900">我的数据范围</div>
+          {user.role !== 'store' && <div className="text-[11px] text-slate-500">点击小区可展开 / 收起门店</div>}
         </div>
         {user.role === 'store' ? (
-          <div className="text-xs text-gray-400 leading-6">
-            门店：<span className="text-gray-200">{sc.stores[0]?.name}</span>　店长：<span className="text-gray-200">{sc.stores[0]?.manager}</span><br />
-            所属小区：<span className="text-gray-200">{sc.areas[0]?.name}</span>　所属大区：<span className="text-gray-200">{sc.regions[0]?.name}</span>
+          <div className="text-xs text-slate-600 leading-6">
+            门店：<span className="text-slate-800">{sc.stores[0]?.name}</span>　店长：<span className="text-slate-800">{sc.stores[0]?.manager}</span><br />
+            所属小区：<span className="text-slate-800">{sc.areas[0]?.name}</span>　所属大区：<span className="text-slate-800">{sc.regions[0]?.name}</span>
           </div>
         ) : (
           <div className="space-y-3">
@@ -277,21 +280,21 @@ function OrgTree({ user }) {
     <div className="space-y-4 fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-sm font-semibold text-white">组织架构</div>
-          <div className="text-xs text-gray-500 mt-0.5">大区 → 小区 → 门店（含店长与开业状态）</div>
+          <div className="text-sm font-semibold text-slate-900">组织架构</div>
+          <div className="text-xs text-slate-500 mt-0.5">大区 → 小区 → 门店（含店长与开业状态）</div>
         </div>
         <div className="flex items-center gap-2">
-          {kw && <span className="text-[11px] text-gray-500">命中 {totalHit} 家</span>}
+          {kw && <span className="text-[11px] text-slate-500">命中 {totalHit} 家</span>}
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜索门店 / 店长 / 城市"
-            className="w-52 bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500" />
+            className="w-52 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
         </div>
       </div>
       {sc.regions.map(r => (
         <Card key={r.id} className="p-5">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">大区</span>
-            <span className="text-sm font-semibold text-white">{r.name}</span>
-            <span className="text-xs text-gray-500">负责人：{r.manager}</span>
+            <span className="text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">大区</span>
+            <span className="text-sm font-semibold text-slate-900">{r.name}</span>
+            <span className="text-xs text-slate-500">负责人：{r.manager}</span>
           </div>
           <div className="mt-3 space-y-3">
             {sc.areas.map(a => {
@@ -302,7 +305,7 @@ function OrgTree({ user }) {
           </div>
         </Card>
       ))}
-      <div className="text-[11px] text-gray-600">数据来源：全门店通讯录（12.26），105 家门店；郑州27店（金水百花里）由盘点表补录并划归郜一鸣小区。</div>
+      <div className="text-[11px] text-slate-400">数据来源：全门店通讯录（12.26），105 家门店；郑州27店（金水百花里）由盘点表补录并划归郜一鸣小区。</div>
     </div>
   );
 }
@@ -332,16 +335,16 @@ function AccountsView({ user }) {
     <div className="space-y-4 fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-sm font-semibold text-white">账号清单</div>
-          <div className="text-xs text-gray-500 mt-0.5">范围内 {all.length} 个账号（大区/小区密码=账号，门店初始密码 123456）</div>
+          <div className="text-sm font-semibold text-slate-900">账号清单</div>
+          <div className="text-xs text-slate-500 mt-0.5">范围内 {all.length} 个账号（大区/小区密码=账号，门店初始密码 123456）</div>
         </div>
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜索账号 / 负责人 / 门店"
-          className="w-52 bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500" />
+          className="w-52 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
       </div>
       <div className="flex flex-wrap gap-1.5">
         {tabs.map(([k, label]) => (
           <button key={k} onClick={() => setRole(k)}
-            className={`px-3 py-1.5 rounded-lg text-[11px] border transition ${role === k ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-200' : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-gray-200'}`}>
+            className={`px-3 py-1.5 rounded-lg text-[11px] border transition ${role === k ? 'bg-indigo-100 border-indigo-200 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:text-slate-800'}`}>
             {label}
           </button>
         ))}
@@ -349,7 +352,7 @@ function AccountsView({ user }) {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-800/50 text-gray-400">
+            <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th className="px-4 py-2.5 font-medium">账号</th>
                 <th className="px-4 py-2.5 font-medium">密码</th>
@@ -360,16 +363,16 @@ function AccountsView({ user }) {
             </thead>
             <tbody>
               {accounts.map(a => (
-                <tr key={a.id} className="border-t border-gray-800/70">
-                  <td className="px-4 py-2.5 font-mono text-gray-100 whitespace-nowrap">{a.id}</td>
-                  <td className="px-4 py-2.5 font-mono text-gray-300">{a.password}</td>
-                  <td className="px-4 py-2.5 text-gray-200 whitespace-nowrap">{a.name}</td>
+                <tr key={a.id} className="border-t border-slate-100">
+                  <td className="px-4 py-2.5 font-mono text-slate-900 whitespace-nowrap">{a.id}</td>
+                  <td className="px-4 py-2.5 font-mono text-slate-700">{a.password}</td>
+                  <td className="px-4 py-2.5 text-slate-800 whitespace-nowrap">{a.name}</td>
                   <td className="px-4 py-2.5"><RoleBadge role={a.role} /></td>
-                  <td className="px-4 py-2.5 text-gray-400">{orgName(a)}</td>
+                  <td className="px-4 py-2.5 text-slate-600">{orgName(a)}</td>
                 </tr>
               ))}
               {accounts.length === 0 && (
-                <tr><td colSpan="5" className="px-4 py-8 text-center text-gray-600">暂无账号</td></tr>
+                <tr><td colSpan="5" className="px-4 py-8 text-center text-slate-400">暂无账号</td></tr>
               )}
             </tbody>
           </table>
@@ -399,7 +402,7 @@ function loadReport(storeId) {
   return emptyReport(storeId);
 }
 
-const cellIn = 'w-full min-w-[72px] bg-gray-900 border border-gray-800 rounded-md px-2 py-1.5 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500';
+const cellIn = 'w-full min-w-[72px] bg-white border border-slate-200 rounded-md px-2 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500';
 const cellDate = cellIn + ' min-w-[132px]';
 
 function TInput({ value, onChange, type = 'text', placeholder = '', className = '' }) {
@@ -415,12 +418,12 @@ function TSel({ value, onChange, options }) {
   );
 }
 function RowDel({ onClick }) {
-  return <button onClick={onClick} title="删除本行" className="text-gray-600 hover:text-red-400 px-1.5 py-1 rounded border border-gray-800 hover:border-red-500/40 text-[11px]">删</button>;
+  return <button onClick={onClick} title="删除本行" className="text-slate-400 hover:text-red-600 px-1.5 py-1 rounded border border-slate-200 hover:border-red-300 text-[11px]">删</button>;
 }
 function AddRowBtn({ onClick, disabled, label }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className={`mt-3 text-[11px] px-3 py-1.5 rounded-lg border transition ${disabled ? 'border-gray-800 text-gray-600 cursor-not-allowed' : 'border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/10'}`}>
+      className={`mt-3 text-[11px] px-3 py-1.5 rounded-lg border transition ${disabled ? 'border-slate-200 text-slate-400 cursor-not-allowed' : 'border-indigo-200 text-indigo-600 hover:bg-indigo-50'}`}>
       + {label}
     </button>
   );
@@ -522,17 +525,17 @@ function StoreReportView({ user }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="text-sm font-semibold text-white">{store.short} · 1月人才盘点表</div>
-              {store.status !== '已开业' && <span className="text-[11px] text-amber-400/80">{store.status}</span>}
+              <div className="text-sm font-semibold text-slate-900">{store.short} · 1月人才盘点表</div>
+              {store.status !== '已开业' && <span className="text-[11px] text-amber-600">{store.status}</span>}
             </div>
-            <div className="text-[11px] text-gray-500 mt-1">
+            <div className="text-[11px] text-slate-500 mt-1">
               店长 {store.manager} · {areaName} · {fmtTime(savedAt)}
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {!isStore && (
               <select value={storeId} onChange={e => setStoreId(e.target.value)}
-                className="bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-indigo-500 max-w-[260px]">
+                className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500 max-w-[260px]">
                 {sc.areas.map(a => (
                   <optgroup key={a.id} label={a.name}>
                     {sc.stores.filter(x => x.areaId === a.id).map(x => (
@@ -548,18 +551,18 @@ function StoreReportView({ user }) {
             </button>
           </div>
         </div>
-        {exportErr && <div className="mt-2 text-[11px] text-red-400">{exportErr}</div>}
-        <div className="mt-2 text-[11px] text-gray-600 leading-5">
+        {exportErr && <div className="mt-2 text-[11px] text-red-600">{exportErr}</div>}
+        <div className="mt-2 text-[11px] text-slate-400 leading-5">
           导出的文件以原模板（1、门店人才盘点-1230版）为母版写入，合并单元格、公式、下拉校验与批注保持原样。数据暂存在本机浏览器，换设备需重新填写或导入导出文件。
         </div>
       </Card>
 
       {/* 1、编制盘点 */}
       <Card className="p-5">
-        <div className="text-sm font-semibold text-white">1、全职工编制盘点表</div>
+        <div className="text-sm font-semibold text-slate-900">1、全职工编制盘点表</div>
         <div className="overflow-x-auto mt-3">
           <table className="w-full max-w-xl text-xs min-w-[400px]">
-            <thead className="text-gray-500">
+            <thead className="text-slate-500">
               <tr>
                 <th className="text-left px-2 py-1.5 font-medium">职级</th>
                 <th className="px-2 py-1.5 font-medium">标配</th>
@@ -571,20 +574,20 @@ function StoreReportView({ user }) {
               {['店长', '主管', '师傅', '全职'].map(k => {
                 const diff = Number(report.std[k] || 0) - Number(report.actual[k] || 0);
                 return (
-                  <tr key={k} className="border-t border-gray-800/70">
-                    <td className="px-2 py-1.5 text-gray-300 whitespace-nowrap">{k}</td>
+                  <tr key={k} className="border-t border-slate-100">
+                    <td className="px-2 py-1.5 text-slate-700 whitespace-nowrap">{k}</td>
                     <td className="px-2 py-1.5"><TInput type="number" value={report.std[k]} onChange={v => setField('std', k, v)} className={cellIn + ' text-center'} /></td>
                     <td className="px-2 py-1.5"><TInput type="number" value={report.actual[k]} onChange={v => setField('actual', k, v)} className={cellIn + ' text-center'} /></td>
-                    <td className={`px-2 py-1.5 text-center ${diff > 0 ? 'text-amber-300' : diff < 0 ? 'text-emerald-300' : 'text-gray-500'}`}>{isNaN(diff) ? '-' : diff}</td>
+                    <td className={`px-2 py-1.5 text-center ${diff > 0 ? 'text-amber-600' : diff < 0 ? 'text-emerald-700' : 'text-slate-500'}`}>{isNaN(diff) ? '-' : diff}</td>
                   </tr>
                 );
               })}
               {[['离职', '离职（已知+预估）'], ['新店', '区经统筹新店招人']].map(([k, label]) => (
-                <tr key={k} className="border-t border-gray-800/70">
-                  <td className="px-2 py-1.5 text-gray-300 whitespace-nowrap">{label}</td>
-                  <td className="px-2 py-1.5 text-center text-gray-600">—</td>
+                <tr key={k} className="border-t border-slate-100">
+                  <td className="px-2 py-1.5 text-slate-700 whitespace-nowrap">{label}</td>
+                  <td className="px-2 py-1.5 text-center text-slate-400">—</td>
                   <td className="px-2 py-1.5"><TInput type="number" value={report.actual[k]} onChange={v => setField('actual', k, v)} className={cellIn + ' text-center'} /></td>
-                  <td className="px-2 py-1.5 text-center text-gray-500">{Number(report.actual[k] || 0) || '-'}</td>
+                  <td className="px-2 py-1.5 text-center text-slate-500">{Number(report.actual[k] || 0) || '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -592,12 +595,12 @@ function StoreReportView({ user }) {
         </div>
         <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
           <div>
-            <div className="text-[11px] text-gray-500 mb-1">本月计划招募人数</div>
+            <div className="text-[11px] text-slate-500 mb-1">本月计划招募人数</div>
             <TInput type="number" value={report.actual['计划招募']} onChange={v => setField('actual', '计划招募', v)} className={cellIn + ' w-28 text-center'} />
           </div>
-          <div className="text-[11px] text-gray-500 leading-5">
-            合计：标配 <span className="text-gray-300">{stdSum}</span> · 实际 <span className="text-gray-300">{actSum}</span> · 差异 <span className={stdSum - actSum > 0 ? 'text-amber-300' : 'text-gray-300'}>{stdSum - actSum}</span>
-            <div className="text-gray-600">模板中「差异」列与「合计」「带训/招募计划清单」为公式，导出后由 Excel 自动计算。</div>
+          <div className="text-[11px] text-slate-500 leading-5">
+            合计：标配 <span className="text-slate-700">{stdSum}</span> · 实际 <span className="text-slate-700">{actSum}</span> · 差异 <span className={stdSum - actSum > 0 ? 'text-amber-600' : 'text-slate-700'}>{stdSum - actSum}</span>
+            <div className="text-slate-400">模板中「差异」列与「合计」「带训/招募计划清单」为公式，导出后由 Excel 自动计算。</div>
           </div>
         </div>
       </Card>
@@ -605,11 +608,11 @@ function StoreReportView({ user }) {
       {/* 2、带训计划表 */}
       <Card className="p-5">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-semibold text-white">2、带训计划表 <span className="text-[11px] text-gray-600 font-normal ml-1">{plans.length} / 7 行</span></div>
+          <div className="text-sm font-semibold text-slate-900">2、带训计划表 <span className="text-[11px] text-slate-400 font-normal ml-1">{plans.length} / 7 行</span></div>
         </div>
         <div className="overflow-x-auto mt-3">
           <table className="w-full text-xs min-w-[860px]">
-            <thead className="text-gray-500">
+            <thead className="text-slate-500">
               <tr>
                 <th className="text-left px-2 py-1.5 font-medium">学员姓名</th>
                 <th className="text-left px-2 py-1.5 font-medium">带训人姓名</th>
@@ -623,7 +626,7 @@ function StoreReportView({ user }) {
             </thead>
             <tbody>
               {plans.map((p, i) => (
-                <tr key={i} className="border-t border-gray-800/70">
+                <tr key={i} className="border-t border-slate-100">
                   <td className="px-2 py-1.5"><TInput value={p.name} onChange={v => setRow('plans', i, 'name', v)} placeholder="姓名" /></td>
                   <td className="px-2 py-1.5"><TInput value={p.trainer} onChange={v => setRow('plans', i, 'trainer', v)} placeholder="带训人" /></td>
                   <td className="px-2 py-1.5"><TSel value={p.level} onChange={v => setRow('plans', i, 'level', v)} options={['店长', '主管', '师傅', '高级', '中级']} /></td>
@@ -637,18 +640,18 @@ function StoreReportView({ user }) {
             </tbody>
           </table>
         </div>
-        {plans.length === 0 && <div className="text-[11px] text-gray-600 mt-2">暂无带训计划，点击下方按钮添加。</div>}
+        {plans.length === 0 && <div className="text-[11px] text-slate-400 mt-2">暂无带训计划，点击下方按钮添加。</div>}
         <AddRowBtn onClick={() => addRow('plans', 7)} disabled={plans.length >= 7} label="添加带训计划（最多 7 行）" />
       </Card>
 
       {/* 3、门店全职工盘点清单 */}
       <Card className="p-5">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-semibold text-white">3、门店全职工盘点清单 <span className="text-[11px] text-gray-600 font-normal ml-1">{staff.length} / 13 行</span></div>
+          <div className="text-sm font-semibold text-slate-900">3、门店全职工盘点清单 <span className="text-[11px] text-slate-400 font-normal ml-1">{staff.length} / 13 行</span></div>
         </div>
         <div className="overflow-x-auto mt-3">
           <table className="w-full text-xs min-w-[1500px]">
-            <thead className="text-gray-500">
+            <thead className="text-slate-500">
               <tr>
                 {STAFF_COLS.map(([k, label, type, w, opts]) => <th key={k} className="text-left px-2 py-1.5 font-medium whitespace-nowrap">{label}</th>)}
                 <th className="px-2 py-1.5"></th>
@@ -656,7 +659,7 @@ function StoreReportView({ user }) {
             </thead>
             <tbody>
               {staff.map((st, i) => (
-                <tr key={i} className="border-t border-gray-800/70">
+                <tr key={i} className="border-t border-slate-100">
                   {STAFF_COLS.map(([k, label, type, w, opts]) => (
                     <td key={k} className="px-2 py-1.5">
                       {type === 'sel' ? <TSel value={st[k]} onChange={v => setRow('staff', i, k, v)} options={opts} />
@@ -671,9 +674,9 @@ function StoreReportView({ user }) {
             </tbody>
           </table>
         </div>
-        {staff.length === 0 && <div className="text-[11px] text-gray-600 mt-2">暂无人员，点击下方按钮添加。明细行对应模板第 19–31 行（示例行不覆盖）。</div>}
+        {staff.length === 0 && <div className="text-[11px] text-slate-400 mt-2">暂无人员，点击下方按钮添加。明细行对应模板第 19–31 行（示例行不覆盖）。</div>}
         <AddRowBtn onClick={() => addRow('staff', 13)} disabled={staff.length >= 13} label="添加盘点人员（最多 13 行）" />
-        <div className="text-[11px] text-gray-600 mt-2 leading-5">
+        <div className="text-[11px] text-slate-400 mt-2 leading-5">
           发展潜力：1 = 可以升迁，2 = 3-6 个月可升迁，3 = 维持现状（店长无须自评）；区经评价由小区 / 大区填写，店长可先留空。
         </div>
       </Card>
@@ -681,11 +684,11 @@ function StoreReportView({ user }) {
       {/* 4、好帮手盘点表 */}
       <Card className="p-5">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-semibold text-white">4、好帮手盘点表 <span className="text-[11px] text-gray-600 font-normal ml-1">{helpers.length} / 13 行</span></div>
+          <div className="text-sm font-semibold text-slate-900">4、好帮手盘点表 <span className="text-[11px] text-slate-400 font-normal ml-1">{helpers.length} / 13 行</span></div>
         </div>
         <div className="overflow-x-auto mt-3">
           <table className="w-full text-xs min-w-[1180px]">
-            <thead className="text-gray-500">
+            <thead className="text-slate-500">
               <tr>
                 <th className="text-left px-2 py-1.5 font-medium">姓名</th>
                 {HELPER_DAYS.map(([k, label]) => <th key={k} className="text-left px-2 py-1.5 font-medium">{label}</th>)}
@@ -697,7 +700,7 @@ function StoreReportView({ user }) {
             </thead>
             <tbody>
               {helpers.map((h, i) => (
-                <tr key={i} className="border-t border-gray-800/70">
+                <tr key={i} className="border-t border-slate-100">
                   <td className="px-2 py-1.5"><TInput value={h.name} onChange={v => setRow('helpers', i, 'name', v)} placeholder="姓名" /></td>
                   {HELPER_DAYS.map(([k]) => (
                     <td key={k} className="px-2 py-1.5"><TInput value={h[k]} onChange={v => setRow('helpers', i, k, v)} placeholder="11:00-14:00" className={cellIn + ' min-w-[98px]'} /></td>
@@ -711,7 +714,7 @@ function StoreReportView({ user }) {
             </tbody>
           </table>
         </div>
-        {helpers.length === 0 && <div className="text-[11px] text-gray-600 mt-2">暂无好帮手，点击下方按钮添加。</div>}
+        {helpers.length === 0 && <div className="text-[11px] text-slate-400 mt-2">暂无好帮手，点击下方按钮添加。</div>}
         <AddRowBtn onClick={() => addRow('helpers', 13)} disabled={helpers.length >= 13} label="添加好帮手（最多 13 行）" />
       </Card>
     </div>
@@ -723,8 +726,8 @@ function ExportView() {
   return (
     <Card className="fade-in">
       <div className="p-5">
-        <div className="text-sm font-semibold text-white">导出中心</div>
-        <div className="text-xs text-gray-400 mt-2 leading-6">
+        <div className="text-sm font-semibold text-slate-900">导出中心</div>
+        <div className="text-xs text-slate-600 mt-2 leading-6">
           门店人才盘点表导出已接入：进入「盘点表」页填写完成后点击「导出 xlsx」，下载文件以原 xlsx 模板为母版（保留合并单元格、公式、下拉校验与批注）。<br />
           区经人才盘点表的填报与导出（区域汇总、20 个门店槽位、离职异动、新店接任、带训计划）下一阶段接入。
         </div>
@@ -756,29 +759,29 @@ function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <header className="sticky top-0 z-20 bg-gray-950/90 backdrop-blur border-b border-gray-800">
+    <div className="min-h-screen app-bg">
+      <header className="sticky top-0 z-20 bg-white/85 backdrop-blur border-b border-slate-200 shadow-sm shadow-slate-200/50">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold">盘</div>
             <div>
-              <div className="text-sm font-bold text-white leading-tight">人才盘点系统</div>
-              <div className="text-[10px] text-gray-500 leading-tight">大区 · 小区 · 门店</div>
+              <div className="text-sm font-bold text-slate-900 leading-tight">人才盘点系统</div>
+              <div className="text-[10px] text-slate-500 leading-tight">大区 · 小区 · 门店</div>
             </div>
           </div>
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="text-right min-w-0">
-              <div className="text-xs text-gray-200 truncate">{user.name}</div>
-              <div className="text-[10px] text-gray-500 truncate">{scopeText(user)}</div>
+              <div className="text-xs text-slate-800 truncate">{user.name}</div>
+              <div className="text-[10px] text-slate-500 truncate">{scopeText(user)}</div>
             </div>
             <RoleBadge role={user.role} />
-            <button onClick={() => setUser(null)} className="text-xs text-gray-500 hover:text-gray-300 px-2 py-1 rounded-md border border-gray-800">退出</button>
+            <button onClick={() => setUser(null)} className="text-xs text-slate-500 hover:text-slate-700 px-2 py-1 rounded-md border border-slate-200">退出</button>
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`px-3.5 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition ${tab === t.id ? 'border-indigo-500 text-indigo-300' : 'border-transparent text-gray-500 hover:text-gray-300'}`}>
+              className={`px-3.5 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition ${tab === t.id ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
               {t.label}
             </button>
           ))}

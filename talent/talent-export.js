@@ -1,13 +1,18 @@
-/* 人才盘点系统 · 导出模块
- * 思路：不重建工作簿，直接在原 xlsx 母版（templates/store-template.xlsx）的 sheet XML 上
+/* 人才盘点系统 · 导出 / 导入模块
+ * 思路：不重建工作簿，直接在原 xlsx 母版（templates/*.xlsx）的 sheet XML 上
  * 写入目标单元格的值（保留原样式、合并、公式、下拉校验、批注、图形），再原样打包，
  * 保证下载后的文件与模板版式一致。
+ *   - 门店模板 templates/store-template.xlsx（sheet1 = 1月人才盘点空白版）
+ *   - 区经模板 templates/area-template.xlsx（sheet3 = A区经人才盘点表，sheet4 = B区域全职工盘点表）
+ * 另提供 parseStoreWorkbook：把门店导出的 xlsx 读回为填报对象（供小区/大区导入汇总）。
  */
 (function (global) {
   var NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   var TEMPLATE_URL = 'templates/store-template.xlsx?v=20270101';
+  var AREA_TEMPLATE_URL = 'templates/area-template.xlsx?v=20270101';
   var EPOCH = Date.UTC(1899, 11, 30); // Excel 序列号 1 = 1900-01-01，1899-12-30 为零点
   var tplCache = null;
+  var areaTplCache = null;
 
   function s(v) {
     if (v === null || v === undefined) return { v: '' };
@@ -33,8 +38,28 @@
       return res.arrayBuffer();
     }).then(function (buf) { tplCache = buf; return buf; });
   }
+  function loadAreaTemplate() {
+    if (areaTplCache) return Promise.resolve(areaTplCache);
+    return fetch(AREA_TEMPLATE_URL).then(function (res) {
+      if (!res.ok) throw new Error('区经模板加载失败 HTTP ' + res.status);
+      return res.arrayBuffer();
+    }).then(function (buf) { areaTplCache = buf; return buf; });
+  }
 
-  /* ---------- 生成单元格值表 ---------- */
+  /* ---------- 列号工具 ---------- */
+  function colName(idx) { // 1 -> A
+    var out = '';
+    while (idx > 0) { var r = (idx - 1) % 26; out = String.fromCharCode(65 + r) + out; idx = Math.floor((idx - 1) / 26); }
+    return out;
+  }
+  function colIndex(letter) {
+    var x = 0;
+    for (var i = 0; i < letter.length; i++) x = x * 26 + (letter.charCodeAt(i) - 64);
+    return x;
+  }
+  function colAdd(letter, n) { return colName(colIndex(letter) + n); }
+
+  /* ---------- 生成单元格值表（门店） ---------- */
   function buildStoreCells(report, store) {
     var cells = {};
     var month = report.month || '1月';
@@ -94,6 +119,101 @@
       cells['M' + rh] = s(h.note);
     }
     return cells;
+  }
+
+  /* ---------- 区经表版式常量（与 A区经人才盘点表 对应） ---------- */
+  var SLOT_COLS = ['B', 'H', 'N', 'T', 'Z'];   // 每段 5 个门店位（店名合并 B:G / H:M / N:S / T:Y / Z:AE）
+  var SLOT_BANDS = [14, 24, 34, 44];           // 4 段，共 20 个门店位
+  var SLOT_POS = ['店长', '主管', '师傅', '全职'];
+  var MOVE_START = 57, MOVE_MAX = 9;           // 2、高级以上离职及异动清单（第 57–65 行，第 56 行为示例）
+  var MGMT_START = 59, MGMT_MAX = 7;           // 3、新开店接任-管理组分配（第 59–65 行）
+  var HIRE_START = 59, HIRE_MAX = 7;           // 4、新开店接任-全职工招募（第 59–65 行）
+  var PLAN_START = 71, PLAN_MAX = 37;          // 5、区域带训计划（第 71–107 行，第 69–70 行为示例）
+  var ROSTER_START = 6, ROSTER_MAX = 58;       // B区域全职工盘点表：第 6–63 行（第 4–5 行为示例）
+
+  /* ---------- 生成单元格值表（区经） ---------- */
+  function buildAreaCells(report, area) {
+    var A = {}, B = {};
+    var month = report.month || '1月';
+    var title = (report.title || (area && area.name) || '区域');
+    A['B2'] = s(title + '---' + month + '人才盘点表-1230版');
+
+    var sm = report.summary || {};
+    A['H6'] = n(sm.recruitActual);     // 实际招募人数（H6:I12 合并）
+    A['J6'] = s(sm.reason);            // 原因（J6:K12 合并）
+    A['L5'] = s(sm.note);              // 盘点总结（L5:T12 合并）
+    A['D11'] = n(sm.newStores);        // 新开业门店数
+
+    // 20 个门店位
+    var slots = report.slots || [];
+    for (var i = 0; i < 20; i++) {
+      var band = Math.floor(i / 5), j = i % 5;
+      var r0 = SLOT_BANDS[band], c0 = SLOT_COLS[j];
+      var sl = slots[i] || {};
+      var std = sl.std || {}, act = sl.actual || {};
+      A[c0 + r0] = s(sl.name);
+      for (var k = 0; k < 4; k++) {
+        A[colAdd(c0, 1) + (r0 + 2 + k)] = n(std[SLOT_POS[k]]);
+        A[colAdd(c0, 2) + (r0 + 2 + k)] = n(act[SLOT_POS[k]]);
+      }
+      A[colAdd(c0, 2) + (r0 + 6)] = n(sl.leave);     // 离职（已知+预估）
+      A[colAdd(c0, 2) + (r0 + 7)] = n(sl.newStore);  // 区经统筹新店招人
+    }
+
+    // 2、三个月内高级以上离职及异动清单
+    var moves = report.moves || [];
+    for (var m = 0; m < MOVE_MAX; m++) {
+      var rm = MOVE_START + m, mv = moves[m] || {};
+      A['B' + rm] = s(mv.store); A['D' + rm] = s(mv.person); A['E' + rm] = d(mv.date);
+      A['G' + rm] = s(mv.successor); A['H' + rm] = s(mv.succStore); A['I' + rm] = s(mv.succNow);
+      A['J' + rm] = s(mv.succNew); A['K' + rm] = s(mv.note);
+    }
+    // 3、新开店接任计划-管理组分配
+    var mgmt = report.mgmt || [];
+    for (var g = 0; g < MGMT_MAX; g++) {
+      var rg = MGMT_START + g, mg = mgmt[g] || {};
+      A['L' + rg] = s(mg.store); A['N' + rg] = d(mg.openDate); A['O' + rg] = s(mg.person);
+      A['P' + rg] = s(mg.fromStore); A['Q' + rg] = s(mg.nowPos); A['R' + rg] = s(mg.futurePos);
+      A['S' + rg] = s(mg.needTrain); A['T' + rg] = s(mg.comment);
+    }
+    // 4、新开店接任计划-全职工招募
+    var hires = report.newHire || [];
+    for (var h2 = 0; h2 < HIRE_MAX; h2++) {
+      var rh2 = HIRE_START + h2, hr = hires[h2] || {};
+      A['V' + rh2] = s(hr.store); A['X' + rh2] = d(hr.openDate); A['Y' + rh2] = s(hr.fromStore);
+      A['Z' + rh2] = n(hr.count);
+    }
+    // 5、区域带训计划表：左（门店带训计划）B–H，右（区域统筹新店带训）I–O
+    var plans = report.plans || [], rplans = report.regionPlans || [];
+    for (var p = 0; p < PLAN_MAX; p++) {
+      var rp = PLAN_START + p, pl = plans[p] || {}, rl = rplans[p] || {};
+      A['B' + rp] = s(pl.store); A['C' + rp] = s(pl.trainee); A['D' + rp] = s(pl.trainer);
+      A['E' + rp] = s(pl.level); A['F' + rp] = s(pl.cycle); A['G' + rp] = d(pl.start); A['H' + rp] = d(pl.end);
+      A['I' + rp] = s(rl.store); A['J' + rp] = s(rl.trainee); A['K' + rp] = s(rl.trainer);
+      A['L' + rp] = s(rl.level); A['M' + rp] = s(rl.cycle); A['N' + rp] = d(rl.start); A['O' + rp] = d(rl.end);
+    }
+
+    // B区域全职工盘点表（第 6–63 行，A–O 列）
+    var roster = report.roster || [];
+    for (var q = 0; q < ROSTER_MAX; q++) {
+      var rr = ROSTER_START + q, ro = roster[q] || {};
+      B['A' + rr] = { v: q + 1 };
+      B['B' + rr] = s(ro.store);
+      B['C' + rr] = s(ro.name);
+      B['D' + rr] = s(ro.position);
+      B['E' + rr] = d(ro.joinDate);
+      B['F' + rr] = d(ro.posDate);
+      B['G' + rr] = n(ro.age);
+      B['H' + rr] = s(ro.edu);
+      B['I' + rr] = s(ro.keyCultivate);
+      B['J' + rr] = s(ro.cultivateLevel);
+      B['K' + rr] = s(ro.storeEval);
+      B['L' + rr] = s(ro.areaEval);
+      B['M' + rr] = n(ro.potential);
+      B['N' + rr] = s(ro.reserve);
+      B['O' + rr] = s(ro.note);
+    }
+    return { A: A, B: B };
   }
 
   /* ---------- 改写 sheet XML ---------- */
@@ -171,6 +291,12 @@
     return out;
   }
 
+  function toArrayBuffer(base64) {
+    var bin = atob(base64), len = bin.length, bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
   function buildStoreBase64(report, store) {
     return loadTemplate().then(function (buf) {
       return JSZip.loadAsync(buf);
@@ -185,27 +311,181 @@
     });
   }
 
+  function buildAreaBase64(report, area) {
+    return loadAreaTemplate().then(function (buf) {
+      return JSZip.loadAsync(buf);
+    }).then(function (zip) {
+      var fa = zip.file('xl/worksheets/sheet3.xml');
+      var fb = zip.file('xl/worksheets/sheet4.xml');
+      if (!fa || !fb) throw new Error('模板中找不到 sheet3/sheet4');
+      var cells = buildAreaCells(report, area);
+      return fa.async('string').then(function (xA) {
+        return fb.async('string').then(function (xB) {
+          zip.file('xl/worksheets/sheet3.xml', patchSheetXml(xA, cells.A));
+          zip.file('xl/worksheets/sheet4.xml', patchSheetXml(xB, cells.B));
+          return zip.generateAsync({ type: 'base64', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+        });
+      });
+    });
+  }
+
+  function triggerDownload(base64, filename) {
+    var bytes = toArrayBuffer(base64);
+    var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  }
+
   function downloadStore(report, store) {
     return buildStoreBase64(report, store).then(function (b64) {
-      var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
-      for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = (store.short || '门店') + '-' + (report.month || '1月') + '人才盘点表.xlsx';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      triggerDownload(b64, (store.short || '门店') + '-' + (report.month || '1月') + '人才盘点表.xlsx');
     });
+  }
+  function downloadArea(report, area) {
+    return buildAreaBase64(report, area).then(function (b64) {
+      triggerDownload(b64, ((area && (area.short || area.name)) || '小区') + '-' + (report.month || '1月') + '区经人才盘点表.xlsx');
+    });
+  }
+
+  /* ---------- 读回门店导出的 xlsx（导入汇总用） ---------- */
+  function readCellsFromXml(xml, shared) {
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('文件解析失败');
+    var cells = {};
+    var cs = doc.getElementsByTagName('c');
+    for (var i = 0; i < cs.length; i++) {
+      var c = cs[i], ref = c.getAttribute('r'), t = c.getAttribute('t');
+      if (!ref) continue;
+      if (c.getElementsByTagName('f').length) continue; // 公式不取缓存
+      var vEl = c.getElementsByTagName('v')[0];
+      var isEl = c.getElementsByTagName('is')[0];
+      var val = '';
+      if (t === 's') {
+        var idx = vEl ? Number(vEl.textContent) : -1;
+        val = idx >= 0 ? (shared[idx] || '') : '';
+      } else if (t === 'inlineStr') {
+        val = isEl ? isEl.textContent : (vEl ? vEl.textContent : '');
+      } else {
+        val = vEl ? vEl.textContent : '';
+      }
+      cells[ref] = val;
+    }
+    return cells;
+  }
+
+  function parseStoreWorkbook(arrayBuffer) {
+    return JSZip.loadAsync(arrayBuffer).then(function (zip) {
+      var ssFile = zip.file('xl/sharedStrings.xml');
+      var sheetFile = zip.file('xl/worksheets/sheet1.xml');
+      if (!sheetFile) throw new Error('文件中找不到工作表（sheet1.xml）');
+      return Promise.all([
+        ssFile ? ssFile.async('string') : Promise.resolve(''),
+        sheetFile.async('string')
+      ]).then(function (arr) {
+        var ssXml = arr[0], xml = arr[1];
+        var shared = [];
+        if (ssXml) {
+          var sdoc = new DOMParser().parseFromString(ssXml, 'application/xml');
+          var sis = sdoc.getElementsByTagName('si');
+          for (var i = 0; i < sis.length; i++) {
+            var ts = sis[i].getElementsByTagName('t'), buf = '';
+            for (var j = 0; j < ts.length; j++) buf += ts[j].textContent;
+            shared.push(buf);
+          }
+        }
+        var cells = readCellsFromXml(xml, shared);
+        return cellsToStoreReport(cells);
+      });
+    });
+  }
+
+  function numOr(v) {
+    if (v === '' || v === undefined || v === null) return '';
+    var x = Number(v);
+    return isFinite(x) ? x : '';
+  }
+  function serialToDate(v) {
+    var x = Number(v);
+    if (!isFinite(x) || !x) return '';
+    var dt = new Date(EPOCH + x * 86400000);
+    var p = function (k) { return k < 10 ? '0' + k : '' + k; };
+    return dt.getUTCFullYear() + '-' + p(dt.getUTCMonth() + 1) + '-' + p(dt.getUTCDate());
+  }
+  function textOr(v) { return v === undefined || v === null ? '' : String(v); }
+
+  function cellsToStoreReport(cells) {
+    var title = textOr(cells['B2']);
+    var shopName = title.split('---')[0] || '';
+    var report = {
+      month: '1月', updatedAt: Date.now(),
+      std: {}, actual: {}, plans: [], staff: [], helpers: []
+    };
+    var mt = /(\d{1,2})月/.exec(title);
+    if (mt) report.month = mt[1] + '月';
+    report.std = { '店长': numOr(cells['C6']), '主管': numOr(cells['C7']), '师傅': numOr(cells['C8']), '全职': numOr(cells['C9']) };
+    report.actual = {
+      '店长': numOr(cells['D6']), '主管': numOr(cells['D7']), '师傅': numOr(cells['D8']), '全职': numOr(cells['D9']),
+      '离职': numOr(cells['D10']), '新店': numOr(cells['D11']), '计划招募': numOr(cells['H6'])
+    };
+    var i, r;
+    for (i = 0; i < 7; i++) {
+      r = 6 + i;
+      var p = {
+        name: textOr(cells['I' + r]), trainer: textOr(cells['J' + r]), level: textOr(cells['K' + r]),
+        cycle: textOr(cells['L' + r]), start: serialToDate(cells['M' + r]), end: serialToDate(cells['N' + r]),
+        note: textOr(cells['O' + r])
+      };
+      if (p.name || p.trainer || p.level || p.cycle || p.start || p.end) report.plans.push(p);
+    }
+    for (i = 0; i < 13; i++) {
+      r = 19 + i;
+      var st = {
+        name: textOr(cells['C' + r]), position: textOr(cells['D' + r]),
+        joinDate: serialToDate(cells['E' + r]), posDate: serialToDate(cells['F' + r]),
+        age: numOr(cells['G' + r]), edu: textOr(cells['H' + r]),
+        keyCultivate: textOr(cells['I' + r]), cultivateLevel: textOr(cells['J' + r]),
+        storeEval: textOr(cells['K' + r]), areaEval: textOr(cells['L' + r]),
+        potential: numOr(cells['M' + r]), reserve: textOr(cells['N' + r]), note: textOr(cells['O' + r])
+      };
+      if (st.name || st.position || st.joinDate) report.staff.push(st);
+    }
+    for (i = 0; i < 13; i++) {
+      r = 38 + i;
+      var h = {
+        name: textOr(cells['C' + r]),
+        mon: textOr(cells['D' + r]), tue: textOr(cells['E' + r]), wed: textOr(cells['F' + r]),
+        thu: textOr(cells['G' + r]), fri: textOr(cells['H' + r]), sat: textOr(cells['I' + r]), sun: textOr(cells['J' + r]),
+        weekHours: numOr(cells['K' + r]), monthHours: numOr(cells['L' + r]), note: textOr(cells['M' + r])
+      };
+      if (h.name) report.helpers.push(h);
+    }
+    return { shopName: shopName, title: title, report: report };
   }
 
   global.TalentExport = {
     loadTemplate: loadTemplate,
+    loadAreaTemplate: loadAreaTemplate,
     buildStoreCells: buildStoreCells,
+    buildAreaCells: buildAreaCells,
     patchSheetXml: patchSheetXml,
     buildStoreBase64: buildStoreBase64,
-    downloadStore: downloadStore
+    buildAreaBase64: buildAreaBase64,
+    downloadStore: downloadStore,
+    downloadArea: downloadArea,
+    parseStoreWorkbook: parseStoreWorkbook,
+    AREA_LAYOUT: {
+      SLOT_COLS: SLOT_COLS, SLOT_BANDS: SLOT_BANDS, SLOT_POS: SLOT_POS,
+      MOVE_START: MOVE_START, MOVE_MAX: MOVE_MAX,
+      MGMT_START: MGMT_START, MGMT_MAX: MGMT_MAX,
+      HIRE_START: HIRE_START, HIRE_MAX: HIRE_MAX,
+      PLAN_START: PLAN_START, PLAN_MAX: PLAN_MAX,
+      ROSTER_START: ROSTER_START, ROSTER_MAX: ROSTER_MAX
+    }
   };
 })(typeof window !== 'undefined' ? window : this);

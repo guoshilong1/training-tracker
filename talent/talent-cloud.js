@@ -139,6 +139,7 @@
       var act = rep.actual || {};
       return Object.keys(act).some(function (k) { return act[k] !== '' && act[k] !== null && act[k] !== undefined; });
     }
+    if (rep.rosterEval && Object.keys(rep.rosterEval).length) return true;
     var sum = rep.summary || {};
     return ['recruitActual', 'reason', 'note'].some(function (k) { return sum[k] !== '' && sum[k] !== null && sum[k] !== undefined; });
   }

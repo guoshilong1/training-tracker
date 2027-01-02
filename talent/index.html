@@ -10,7 +10,7 @@
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="talent-org.js?v=20270101b"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="talent-export.js?v=20270102b"></script>
+<script src="talent-export.js?v=20270103"></script>
 <script src="talent-cloud.js?v=20270106"></script>
 <style>
   html, body { background: #f4f7fd; }
@@ -308,6 +308,50 @@ const STAFF_COLS = [
   ['note', '备注', 'text', 120]
 ];
 const HELPER_DAYS = [['mon', '周一'], ['tue', '周二'], ['wed', '周三'], ['thu', '周四'], ['fri', '周五'], ['sat', '周六'], ['sun', '周日']];
+/* 好帮手（兼职）班次预设：单班 / 两班（上午+下午） */
+const HELPER_SHIFT_GROUPS = [
+  { label: '单班', opts: [
+    '08:00-11:00', '09:00-12:00', '09:00-14:00', '10:00-14:00', '11:00-14:00', '11:00-15:00',
+    '14:00-18:00', '16:00-20:00', '17:00-21:00', '17:00-22:00', '18:00-20:00', '18:00-22:00'
+  ] },
+  { label: '两班（上午班 + 下午班）', opts: [
+    '08:00-11:00\n17:00-22:00', '09:00-14:00\n17:00-22:00', '09:00-14:00\n18:00-22:00',
+    '10:00-14:00\n17:00-21:00', '10:00-14:00\n17:00-22:00', '11:00-14:00\n17:00-21:00',
+    '11:00-14:00\n18:00-20:00', '11:00-14:00\n18:00-22:00'
+  ] }
+];
+function shiftLabel(v) {
+  if (!v) return '';
+  const segs = String(v).split('\n').filter(Boolean);
+  return segs.join('+');
+}
+function hoursText(x) {
+  const n = Math.round((Number(x) || 0) * 100) / 100;
+  return n > 0 ? String(n) : '';
+}
+function THelperShiftSel({ value, onChange }) {
+  const H = window.TalentHours || {};
+  const norm = H.normShift || (v => String(v || ''));
+  const cur = norm(value);
+  const known = [];
+  HELPER_SHIFT_GROUPS.forEach(g => g.opts.forEach(o => known.push(norm(o))));
+  const custom = cur && known.indexOf(cur) < 0 ? cur : '';
+  return (
+    <select value={cur} onChange={e => onChange(e.target.value)} className={cellIn.replace('min-w-[72px]', '') + ' min-w-[222px]'}
+      title={cur ? cur.split('\n').join(' + ') : '选择班次'}>
+      <option value="">— 休息 —</option>
+      {HELPER_SHIFT_GROUPS.map(g => (
+        <optgroup key={g.label} label={g.label}>
+          {g.opts.map(o => {
+            const nv = norm(o);
+            return <option key={nv} value={nv} title={'时长 ' + hoursText(H.shiftHours ? H.shiftHours(nv) : 0) + ' 小时'}>{shiftLabel(nv)}</option>;
+          })}
+        </optgroup>
+      ))}
+      {custom && <optgroup label="已有数据（不在预设内）"><option value={custom}>{shiftLabel(custom)}</option></optgroup>}
+    </select>
+  );
+}
 
 function StoreReportView({ user, syncTick }) {
   const sc = scopeOf(user);
@@ -558,8 +602,12 @@ function StoreReportView({ user, syncTick }) {
         <div className="flex items-center justify-between">
           <div className="text-sm font-semibold text-slate-900">4、好帮手盘点表 <span className="text-[11px] text-slate-400 font-normal ml-1">{helpers.length} / 13 行</span></div>
         </div>
+        <div className="text-[11px] text-slate-400 mt-1 leading-5">
+          好帮手为兼职：每天从下拉框选择班次（同一人上午、下午都上班可选「两班」），不再手敲时间段；
+          周工时 = 本周各班次时长之和，月工时按 {report.month || '1月'} 实际各星期天数自动核算（如当月周一有 4 个、周五有 5 个），无需手填。
+        </div>
         <div className="overflow-x-auto mt-3">
-          <table className="w-full text-xs min-w-[1180px]">
+          <table className="w-full text-xs min-w-[1700px]">
             <thead className="text-slate-500">
               <tr>
                 <th className="text-left px-2 py-1.5 font-medium">姓名</th>
@@ -571,18 +619,23 @@ function StoreReportView({ user, syncTick }) {
               </tr>
             </thead>
             <tbody>
-              {helpers.map((h, i) => (
-                <tr key={i} className="border-t border-slate-100">
-                  <td className="px-2 py-1.5"><TInput value={h.name} onChange={v => setRow('helpers', i, 'name', v)} placeholder="姓名" /></td>
-                  {HELPER_DAYS.map(([k]) => (
-                    <td key={k} className="px-2 py-1.5"><TInput value={h[k]} onChange={v => setRow('helpers', i, k, v)} placeholder="11:00-14:00" className={cellIn + ' min-w-[98px]'} /></td>
-                  ))}
-                  <td className="px-2 py-1.5"><TInput type="number" value={h.weekHours} onChange={v => setRow('helpers', i, 'weekHours', v)} className={cellIn + ' text-center'} /></td>
-                  <td className="px-2 py-1.5"><TInput type="number" value={h.monthHours} onChange={v => setRow('helpers', i, 'monthHours', v)} className={cellIn + ' text-center'} /></td>
-                  <td className="px-2 py-1.5"><TInput value={h.note} onChange={v => setRow('helpers', i, 'note', v)} placeholder="备注" /></td>
-                  <td className="px-2 py-1.5 text-center"><RowDel onClick={() => delRow('helpers', i)} /></td>
-                </tr>
-              ))}
+              {helpers.map((h, i) => {
+                const H = window.TalentHours || {};
+                const wk = H.weekHours ? H.weekHours(h) : 0;
+                const mo = H.monthHours ? H.monthHours(h, report.month || '1月') : 0;
+                return (
+                  <tr key={i} className="border-t border-slate-100">
+                    <td className="px-2 py-1.5"><TInput value={h.name} onChange={v => setRow('helpers', i, 'name', v)} placeholder="姓名" /></td>
+                    {HELPER_DAYS.map(([k]) => (
+                      <td key={k} className="px-2 py-1.5"><THelperShiftSel value={h[k]} onChange={v => setRow('helpers', i, k, v)} /></td>
+                    ))}
+                    <td className="px-2 py-1.5 text-center text-slate-700 font-medium whitespace-nowrap" title="本周各班次时长之和（自动核算）">{hoursText(wk) || '—'}</td>
+                    <td className="px-2 py-1.5 text-center text-slate-700 font-medium whitespace-nowrap" title="按所选月份实际各星期天数累计（自动核算）">{hoursText(mo) || '—'}</td>
+                    <td className="px-2 py-1.5"><TInput value={h.note} onChange={v => setRow('helpers', i, 'note', v)} placeholder="备注" /></td>
+                    <td className="px-2 py-1.5 text-center"><RowDel onClick={() => delRow('helpers', i)} /></td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -8,7 +8,7 @@
  */
 (function (global) {
   var NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-  var TEMPLATE_URL = 'templates/store-template.xlsx?v=20270101';
+  var TEMPLATE_URL = 'templates/store-template.xlsx?v=20270104';
   var AREA_TEMPLATE_URL = 'templates/area-template.xlsx?v=20270101';
   var EPOCH = Date.UTC(1899, 11, 30); // Excel 序列号 1 = 1900-01-01，1899-12-30 为零点
   var tplCache = null;
@@ -30,6 +30,51 @@
     if (isNaN(t)) return { v: null };
     return { v: Math.round((t - EPOCH) / 86400000), date: true };
   }
+
+  /* ---------- 好帮手（兼职）班次工时核算 ---------- */
+  var HELPER_DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  var HELPER_DAY_DOW = [1, 2, 3, 4, 5, 6, 0]; // 周一..周日 对应 JS getDay()
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function parseShiftRanges(text) {
+    var out = [], str = String(text || '').replace(/：/g, ':');
+    var re = /(\d{1,2})\s*:\s*(\d{2})\s*[-–—~～至到]\s*(\d{1,2})\s*:\s*(\d{2})/g, m;
+    while ((m = re.exec(str))) {
+      var sh = +m[1], sm = +m[2], eh = +m[3], em = +m[4];
+      if (sh > 23 || eh > 24 || sm > 59 || em > 59) continue;
+      var a = sh * 60 + sm, b = eh * 60 + em;
+      if (b <= a) continue;
+      out.push({ a: a, b: b, sh: sh, sm: sm, eh: eh, em: em });
+    }
+    return out;
+  }
+  /* 规范化为 08:00-11:00 或 两班用换行分隔 */
+  function normShift(text) {
+    return parseShiftRanges(text).map(function (r) {
+      return pad2(r.sh) + ':' + pad2(r.sm) + '-' + pad2(r.eh) + ':' + pad2(r.em);
+    }).join('\n');
+  }
+  function shiftHours(text) {
+    return parseShiftRanges(text).reduce(function (sum, r) { return sum + (r.b - r.a); }, 0) / 60;
+  }
+  function weekHours(h) {
+    return HELPER_DAY_KEYS.reduce(function (sum, k) { return sum + shiftHours(h && h[k]); }, 0);
+  }
+  /* 报告月份（如「1月」）在该自然年各星期的实际天数：1月 2027 → 周一..周日 4/4/4/4/5/5/5 */
+  function monthWeekdayCounts(monthLabel, yearLabel) {
+    var m = parseInt(String(monthLabel || '1月').replace(/[^0-9]/g, ''), 10);
+    if (!(m >= 1 && m <= 12)) m = 1;
+    var y = Number(yearLabel) || new Date().getFullYear();
+    var counts = [0, 0, 0, 0, 0, 0, 0];
+    var days = new Date(y, m, 0).getDate();
+    for (var d = 1; d <= days; d++) counts[new Date(y, m - 1, d).getDay()] += 1;
+    return counts;
+  }
+  /* 月工时 = 当月每天对应星期的班次工时累加 */
+  function monthHours(h, monthLabel, yearLabel) {
+    var c = monthWeekdayCounts(monthLabel, yearLabel);
+    return HELPER_DAY_KEYS.reduce(function (sum, k, i) { return sum + shiftHours(h && h[k]) * c[HELPER_DAY_DOW[i]]; }, 0);
+  }
+  function roundHours(x) { return Math.round((Number(x) || 0) * 100) / 100; }
 
   function loadTemplate() {
     if (tplCache) return Promise.resolve(tplCache);
@@ -122,11 +167,11 @@
     for (var k = 0; k < 13; k++) {
       var rh = 38 + k, h = helpers[k] || {};
       cells['C' + rh] = s(h.name);
-      cells['D' + rh] = s(h.mon); cells['E' + rh] = s(h.tue); cells['F' + rh] = s(h.wed);
-      cells['G' + rh] = s(h.thu); cells['H' + rh] = s(h.fri); cells['I' + rh] = s(h.sat);
-      cells['J' + rh] = s(h.sun);
-      cells['K' + rh] = n(h.weekHours);
-      cells['L' + rh] = n(h.monthHours);
+      cells['D' + rh] = s(normShift(h.mon)); cells['E' + rh] = s(normShift(h.tue)); cells['F' + rh] = s(normShift(h.wed));
+      cells['G' + rh] = s(normShift(h.thu)); cells['H' + rh] = s(normShift(h.fri)); cells['I' + rh] = s(normShift(h.sat));
+      cells['J' + rh] = s(normShift(h.sun));
+      cells['K' + rh] = n(h.name ? roundHours(weekHours(h)) : '');
+      cells['L' + rh] = n(h.name ? roundHours(monthHours(h, month)) : '');
       cells['M' + rh] = s(h.note);
     }
     return cells;
@@ -526,6 +571,16 @@
     return { shopName: shopName, title: title, report: report };
   }
 
+  global.TalentHours = {
+    DAY_KEYS: HELPER_DAY_KEYS,
+    parseShiftRanges: parseShiftRanges,
+    normShift: normShift,
+    shiftHours: shiftHours,
+    weekHours: weekHours,
+    monthHours: monthHours,
+    monthWeekdayCounts: monthWeekdayCounts,
+    roundHours: roundHours
+  };
   global.TalentExport = {
     loadTemplate: loadTemplate,
     loadAreaTemplate: loadAreaTemplate,

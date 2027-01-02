@@ -11,7 +11,7 @@
 <script src="talent-org.js?v=20270101b"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="talent-export.js?v=20270102b"></script>
-<script src="talent-cloud.js?v=20270105"></script>
+<script src="talent-cloud.js?v=20270106"></script>
 <style>
   html, body { background: #f4f7fd; }
   * { -webkit-tap-highlight-color: transparent; }
@@ -649,13 +649,16 @@ function buildAreaSlots(areaStores) {
     };
   });
 }
+/* 区域带训计划表只抓取「高级以上」伙伴的带训：不含高级及以下（高级/中级/初级） */
+const AREA_PLAN_LEVELS = ['店长', '主管', '师傅'];
+function isAboveSenior(level) { return AREA_PLAN_LEVELS.indexOf(String(level || '').trim()) >= 0; }
 function buildAreaPlans(areaStores) {
   const rows = [];
   areaStores.forEach(store => {
     const rep = readStoreReport(store.id);
     if (!rep) return;
     (rep.plans || []).forEach(p => {
-      if (p && (p.name || p.trainer)) {
+      if (p && (p.name || p.trainer) && isAboveSenior(p.level)) {
         rows.push({ store: store.short, trainee: p.name || '', trainer: p.trainer || '', level: p.level || '', cycle: p.cycle || '', start: p.start || '', end: p.end || '', note: p.note || '' });
       }
     });
@@ -1105,7 +1108,7 @@ function AreaReportView({ user, syncTick }) {
       <Card className="p-5">
         <div className="text-sm font-semibold text-slate-900">5、区域带训计划表（高级以上伙伴）</div>
         <div className="mt-4">
-          <div className="text-xs font-medium text-slate-700">门店带训计划（自动取自各门店「2、带训计划表」）<span className="text-[11px] text-slate-400 font-normal ml-1">{plans.length} / {AREA_COUNTS.plans} 行</span></div>
+          <div className="text-xs font-medium text-slate-700">门店带训计划（自动取自各门店「2、带训计划表」，仅抓取高级以上伙伴：店长/主管/师傅，不含高级及以下）<span className="text-[11px] text-slate-400 font-normal ml-1">{plans.length} / {AREA_COUNTS.plans} 行</span></div>
           <div className="overflow-x-auto mt-2">
             <table className="w-full text-xs min-w-[900px]">
               <thead className="text-slate-500">
@@ -1132,7 +1135,7 @@ function AreaReportView({ user, syncTick }) {
                   </tr>
                 ))}
                 {plans.length === 0 && (
-                  <tr><td colSpan="7" className="px-2 py-4 text-center text-slate-400">暂无门店带训计划：店长在「盘点表 → 2、带训计划表」填写后会自动显示在这里</td></tr>
+                  <tr><td colSpan="7" className="px-2 py-4 text-center text-slate-400">暂无门店带训计划：店长在「盘点表 → 2、带训计划表」填写带训职级为店长/主管/师傅（高级以上、不含高级）的计划后会自动显示在这里</td></tr>
                 )}
               </tbody>
             </table>

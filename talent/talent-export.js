@@ -74,6 +74,17 @@
     cells['D11'] = n(act['新店']);   // 区经统筹新店招人
     cells['H6'] = n(act['计划招募']); // 本月计划招募人数
 
+    // 合计行：实际 = 在岗（店长+主管+师傅+全职）− 离职 − 新店招人；差异 = 标配 − 实际
+    var ROLES4 = ['店长', '主管', '师傅', '全职'];
+    var stdTotal = 0, onDuty = 0;
+    for (var ri = 0; ri < ROLES4.length; ri++) { stdTotal += Number(std[ROLES4[ri]]) || 0; onDuty += Number(act[ROLES4[ri]]) || 0; }
+    var leaveN = Number(act['离职']) || 0, newN = Number(act['新店']) || 0;
+    var netAct = onDuty - leaveN - newN;
+    cells['E10'] = { f: 'D10', v: leaveN };
+    cells['E11'] = { f: 'D11', v: newN };
+    cells['D12'] = { f: 'SUM(D6:D9)-D10-D11', v: netAct };
+    cells['E12'] = { f: 'C12-D12', v: stdTotal - netAct };
+
     // 2、带训计划表：第 6–12 行，I–O 列
     var plans = report.plans || [];
     for (var i = 0; i < 7; i++) {
@@ -158,7 +169,26 @@
       }
       A[colAdd(c0, 2) + (r0 + 6)] = n(sl.leave);     // 离职（已知+预估）
       A[colAdd(c0, 2) + (r0 + 7)] = n(sl.newStore);  // 区经统筹新店招人
+      // 门店位合计：实际 = 在岗合计 − 离职 − 新店招人；差异 = 标配合计 − 实际
+      var cs = colAdd(c0, 1), ca = colAdd(c0, 2), cd = colAdd(c0, 3);
+      var sTot = 0, aTot = 0;
+      for (var k2 = 0; k2 < 4; k2++) { sTot += Number(std[SLOT_POS[k2]]) || 0; aTot += Number(act[SLOT_POS[k2]]) || 0; }
+      var netSlot = aTot - (Number(sl.leave) || 0) - (Number(sl.newStore) || 0);
+      A[ca + (r0 + 8)] = { f: 'SUM(' + ca + (r0 + 2) + ':' + ca + (r0 + 5) + ')-' + ca + (r0 + 6) + '-' + ca + (r0 + 7), v: netSlot };
+      A[cd + (r0 + 8)] = { f: cs + (r0 + 8) + '-' + ca + (r0 + 8), v: sTot - netSlot };
     }
+
+    // 1、区域全职工编制汇总 合计行：实际 = 各职级在岗合计 − 离职 − 新开业门店（与 A区经表 D6:D11 一致）
+    var sumStdTot = 0, sumActOn = 0, sumLeave = 0;
+    for (var si = 0; si < 20; si++) {
+      var s2 = slots[si] || {}, ss = s2.std || {}, sa = s2.actual || {};
+      for (var k3 = 0; k3 < 4; k3++) { sumStdTot += Number(ss[SLOT_POS[k3]]) || 0; sumActOn += Number(sa[SLOT_POS[k3]]) || 0; }
+      sumLeave += Number(s2.leave) || 0;
+    }
+    var newStoresN = Number(sm.newStores) || 0;
+    var sumNet = sumActOn - sumLeave - newStoresN;
+    A['D12'] = { f: 'SUM(D6:D9)-D10-D11', v: sumNet };
+    A['E12'] = { f: 'C12-D12', v: sumStdTot - sumNet };
 
     // 2、三个月内高级以上离职及异动清单
     var moves = report.moves || [];
@@ -261,6 +291,18 @@
       }
       clearChildren(c);
       c.removeAttribute('t');
+      if (spec.f) {
+        var fe = doc.createElementNS(NS, 'f');
+        fe.textContent = String(spec.f).replace(/^=/, '');
+        c.appendChild(fe);
+        var fv = null;
+        if (spec.v !== null && spec.v !== undefined && spec.v !== '') {
+          fv = doc.createElementNS(NS, 'v');
+          fv.textContent = String(spec.v);
+          c.appendChild(fv);
+        }
+        return;
+      }
       if (spec.v === null || spec.v === undefined || spec.v === '') return; // 留空但保留 s 样式
 
       if (spec.date) {
@@ -297,6 +339,18 @@
     return bytes;
   }
 
+  function forceCalcOnLoad(zip) {
+    var wb = zip.file('xl/workbook.xml');
+    if (!wb) return Promise.resolve();
+    return wb.async('string').then(function (xml) {
+      var out = xml.replace(/<calcPr\b([^>]*?)\/>/, function (m, attrs) {
+        if (/fullCalcOnLoad=/.test(attrs)) return '<calcPr' + attrs + '/>';
+        return '<calcPr' + attrs + ' fullCalcOnLoad="1"/>';
+      });
+      zip.file('xl/workbook.xml', out);
+    });
+  }
+
   function buildStoreBase64(report, store) {
     return loadTemplate().then(function (buf) {
       return JSZip.loadAsync(buf);
@@ -306,6 +360,8 @@
       return f.async('string').then(function (xml) {
         var patched = patchSheetXml(xml, buildStoreCells(report, store));
         zip.file('xl/worksheets/sheet1.xml', patched);
+        return forceCalcOnLoad(zip);
+      }).then(function () {
         return zip.generateAsync({ type: 'base64', compression: 'DEFLATE', compressionOptions: { level: 6 } });
       });
     });
@@ -323,8 +379,10 @@
         return fb.async('string').then(function (xB) {
           zip.file('xl/worksheets/sheet3.xml', patchSheetXml(xA, cells.A));
           zip.file('xl/worksheets/sheet4.xml', patchSheetXml(xB, cells.B));
-          return zip.generateAsync({ type: 'base64', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+          return forceCalcOnLoad(zip);
         });
+      }).then(function () {
+        return zip.generateAsync({ type: 'base64', compression: 'DEFLATE', compressionOptions: { level: 6 } });
       });
     });
   }
